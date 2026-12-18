@@ -46,8 +46,9 @@ demselben Volume neu starten. Volume nicht loeschen.
 Das gleiche GHCR-Image kann direkt mit Microsofts WSL Containers CLI (`wslc.exe`)
 aus PowerShell gestartet werden. Die [Windows-Anleitung mit WSLC](../README.md#windows-mit-wslc)
 enthaelt Installation, persistentes Volume, unprivilegierten Containerstart,
-lokalen Zugriff im Windows-Browser und Updates. Eine Ubuntu-Distribution,
-Podman oder Docker Desktop ist dafuer nicht erforderlich.
+lokalen Zugriff im Windows-Browser, Smartphone-Tests im WLAN (Portbindung
+`-p 0.0.0.0:8000:8000` und passende `BASE_URL`) sowie Updates. Eine
+Ubuntu-Distribution, Podman oder Docker Desktop ist dafuer nicht erforderlich.
 
 ## Kubernetes / K3s
 

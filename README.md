@@ -68,6 +68,8 @@ Danach den Reverse Proxy auf `http://127.0.0.1:8000` zeigen lassen (Beispiel unt
    wslc run --rm --user 0:0 -v partner-app-data:/data --entrypoint /bin/chown $image 10001:10001 /data
    ```
 
+   Das Volume nur beim ersten Start anlegen und initialisieren. Meldet WSLC `ERROR_ALREADY_EXISTS`, existiert das Volume bereits. Es kann weiterverwendet werden; nicht löschen.
+
 4. Die App mit WSLC im Hintergrund starten (Standardbenutzer des Images bleibt unprivilegiert):
 
    ```powershell
@@ -84,7 +86,40 @@ Danach den Reverse Proxy auf `http://127.0.0.1:8000` zeigen lassen (Beispiel unt
 
    Sobald der Healthcheck `ok` meldet, im Windows-Browser [http://localhost:8000/admin](http://localhost:8000/admin) öffnen und mit den Zugangsdaten aus `.env` anmelden. Der Port ist nur auf localhost veröffentlicht.
 
-5. Betrieb und Updates:
+5. **Optional: Test mit dem Smartphone im WLAN.** WSLC bindet `-p 8000:8000` standardmässig an `127.0.0.1`. Für den Zugriff von einem anderen Gerät den Port explizit mit `-p 0.0.0.0:8000:8000` auf allen IPv4-Schnittstellen veröffentlichen ([WSLC-Einstellungen](https://learn.microsoft.com/windows/wsl/wsl-container-settings)). Alternativ kann eine tatsächlich auf dem Windows-Host vorhandene WLAN-/LAN-IP angegeben werden.
+
+   Zuerst die aktuelle IPv4-Adresse der WLAN- oder Ethernet-Schnittstelle ermitteln (nicht eine virtuelle WSL-, VMware- oder Loopback-Adresse):
+
+   ```powershell
+   Get-NetIPAddress -AddressFamily IPv4
+   ```
+
+   In `.env` die `BASE_URL` auf die erreichbare Windows-IP setzen, beispielsweise:
+
+   ```dotenv
+   BASE_URL=http://192.168.1.50:8000
+   ```
+
+   `192.168.1.50` durch die aktuelle IP des eigenen Windows-Rechners ersetzen. Der Container muss nach einer Änderung der Umgebungsvariablen oder Portbindung neu erstellt werden. Falls er bereits läuft, zuerst stoppen und entfernen (das Datenvolume bleibt erhalten):
+
+   ```powershell
+   wslc stop partner-app
+   wslc container remove partner-app
+   wslc run -d --name partner-app `
+     --env-file .env `
+     -p 0.0.0.0:8000:8000 `
+     -v partner-app-data:/data `
+     --tmpfs /tmp --cap-drop ALL `
+     ghcr.io/alsbraun/partner-app:latest
+
+   Get-NetTCPConnection -LocalPort 8000 -State Listen
+   ```
+
+   In der Ausgabe muss `0.0.0.0:8000` (bzw. die explizit gebundene Host-IP) lauschen. Auf dem Smartphone im selben WLAN `http://192.168.1.50:8000/healthz` öffnen; die Antwort muss `ok` lauten. Falls nötig, TCP-Port 8000 in der Windows-Firewall nur für das vertrauenswürdige lokale Netzwerk freigeben. Bei Fehler `0x80072741` (`Die angeforderte Adresse ist in diesem Kontext ungültig`) prüfen, ob die angegebene IP wirklich auf dem Windows-Host vorhanden ist, oder `0.0.0.0` verwenden.
+
+   Im Admin-Bereich unter **Guests and links** Einladungslinks bzw. QR-Codes nach Änderung der `BASE_URL` neu exportieren. Den persönlichen Einladungslink auf dem Smartphone öffnen, um die App als Gast zu testen. Die App ist für mobile Browser optimiert, aber keine installierbare PWA. Der HTTP-Zugriff über das WLAN ist nur für Tests mit Testdaten vorgesehen. Für die Veranstaltung HTTPS verwenden.
+
+6. Betrieb und Updates:
 
    ```powershell
    wslc logs partner-app
@@ -92,9 +127,9 @@ Danach den Reverse Proxy auf `http://127.0.0.1:8000` zeigen lassen (Beispiel unt
    wslc start partner-app
    ```
 
-   Für ein Update zunächst `wslc pull ghcr.io/alsbraun/partner-app:latest`, anschliessend `wslc stop partner-app` und `wslc container remove partner-app` ausführen. Den Container mit dem `wslc run`-Befehl aus Schritt 4 neu starten. Das benannte Volume `partner-app-data` bleibt erhalten; nicht löschen und nicht neu initialisieren. Vor produktiven Updates ein Backup erstellen.
+   Für ein Update zunächst `wslc pull ghcr.io/alsbraun/partner-app:latest`, anschliessend `wslc stop partner-app` und `wslc container remove partner-app` ausführen. Den Container mit dem passenden `wslc run`-Befehl aus Schritt 4 (nur lokal) oder 5 (WLAN) neu starten. Das benannte Volume `partner-app-data` bleibt erhalten; nicht löschen und nicht neu initialisieren. Vor produktiven Updates ein Backup erstellen.
 
-Die WSLC-Anleitung verwendet die von `wslc run --help` angebotenen Optionen. Der Windows-Container ist für lokale Tests vorgesehen; für die Veranstaltung Kubernetes oder einen geeigneten TLS-geschützten Server einsetzen.
+Die WSLC-Anleitung verwendet die von `wslc run --help` angebotenen Optionen. Der Linux-Container unter Windows ist für lokale Tests vorgesehen; für die Veranstaltung Kubernetes oder einen geeigneten TLS-geschützten Server einsetzen.
 
 ### Beispiel nginx
 
