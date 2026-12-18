@@ -41,12 +41,13 @@ Bei lokalem Test ohne Proxy COOKIE_SECURE=false und TRUST_PROXY=false setzen.
 Ein Update: Container stoppen und entfernen, neues Image pullen und mit
 demselben Volume neu starten. Volume nicht loeschen.
 
-## Windows / WSL2
+## Windows / WSLC
 
-Das gleiche GHCR-Image laeuft mit Podman in WSL2 (Ubuntu) unter Windows.
-Die [Schritt-fuer-Schritt-Anleitung fuer Windows](../README.md#windows-mit-wsl2)
-enthaelt Installation, rootless Containerstart, lokalen Zugriff im Windows-Browser
-und Updates mit persistentem Volume. Docker Desktop ist nicht erforderlich.
+Das gleiche GHCR-Image kann direkt mit Microsofts WSL Containers CLI (`wslc.exe`)
+aus PowerShell gestartet werden. Die [Windows-Anleitung mit WSLC](../README.md#windows-mit-wslc)
+enthaelt Installation, persistentes Volume, unprivilegierten Containerstart,
+lokalen Zugriff im Windows-Browser und Updates. Eine Ubuntu-Distribution,
+Podman oder Docker Desktop ist dafuer nicht erforderlich.
 
 ## Kubernetes / K3s
 

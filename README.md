@@ -1,6 +1,6 @@
 # Airlock Partner Event 2027: Event-App
 
-**Fertiges Container-Image:** `ghcr.io/alsbraun/partner-app:latest` (Linux/AMD64 und Linux/ARM64). **Deployment:** [Kubernetes/K3s](deploy/README.md#kubernetes--k3s), [Podman](deploy/README.md#podman-rootless), [Windows mit WSL2](#windows-mit-wsl2), [GitHub Actions und Security-Checks](deploy/README.md#ci-security-und-dependency-updates).
+**Fertiges Container-Image:** `ghcr.io/alsbraun/partner-app:latest` (Linux/AMD64 und Linux/ARM64). **Deployment:** [Kubernetes/K3s](deploy/README.md#kubernetes--k3s), [Podman](deploy/README.md#podman-rootless), [Windows mit WSLC](#windows-mit-wslc), [GitHub Actions und Security-Checks](deploy/README.md#ci-security-und-dependency-updates).
 
 Gäste-App für das Partner Event am 26. und 27. Januar 2027 (Stoos Lodge). Die App ist auf Englisch, diese Anleitung auf Deutsch.
 
@@ -18,7 +18,7 @@ Funktionen für das Eventteam (`/admin`): Gästeliste importieren, persönliche 
 
 ## 2. Schnellstart
 
-Für Kubernetes/K3s die [Kubernetes-Manifeste und Anleitung](deploy/README.md#kubernetes--k3s) verwenden. Der folgende Docker-Compose-Start baut das Image lokal aus dem Quellcode. Für die Nutzung des fertigen GHCR-Images unter Linux oder Windows siehe [Podman](deploy/README.md#podman-rootless) bzw. [WSL2](#windows-mit-wsl2).
+Für Kubernetes/K3s die [Kubernetes-Manifeste und Anleitung](deploy/README.md#kubernetes--k3s) verwenden. Der folgende Docker-Compose-Start baut das Image lokal aus dem Quellcode. Für die Nutzung des fertigen GHCR-Images unter Linux oder Windows siehe [Podman](deploy/README.md#podman-rootless) bzw. [WSLC](#windows-mit-wslc).
 
 Voraussetzungen: Docker mit Compose, eine Domain (z. B. `event.example.com`), ein Reverse Proxy mit gültigem TLS-Zertifikat.
 
@@ -32,61 +32,69 @@ curl -s http://127.0.0.1:8000/healthz     # Antwort: ok
 
 Danach den Reverse Proxy auf `http://127.0.0.1:8000` zeigen lassen (Beispiel unten), `https://<BASE_URL>/admin` öffnen und mit `ADMIN_USER` / `ADMIN_PASSWORD` anmelden.
 
-### Windows mit WSL2
+### Windows mit WSLC
 
-Unter Windows 10/11 kann die App als Linux-Container direkt in WSL2 mit Podman betrieben werden. Docker Desktop ist nicht erforderlich. Um das fertige öffentliche GHCR-Image zu verwenden, muss weder Python auf Windows installiert noch der Quellcode kompiliert werden.
+**WSLC (`wslc.exe`, WSL Containers)** ist die native Container-CLI von Microsoft für Windows. Die Befehle werden direkt in PowerShell ausgeführt; eine Ubuntu-Distribution, Podman, Docker Desktop oder eine lokale Python-Installation sind nicht erforderlich. Voraussetzung ist WSL 2.9.3 oder neuer ([Microsoft-Dokumentation](https://learn.microsoft.com/windows/wsl/wsl-container)).
 
-1. Falls WSL noch nicht installiert ist, PowerShell als Administrator öffnen:
+1. Falls WSL fehlt, in einer administrativen PowerShell `wsl --install --no-distribution` ausführen und bei Aufforderung Windows neu starten. Anschliessend aktualisieren und die CLI prüfen:
 
    ```powershell
-   wsl --install -d Ubuntu
+   wsl --update
+   wslc --version
    ```
 
-   Windows bei Aufforderung neu starten und Ubuntu einrichten (Linux-Benutzer anlegen). Mit `wsl --list --verbose` die WSL-Version prüfen; sie muss `2` sein. Bei einer bestehenden WSL1-Installation kann die Distribution mit `wsl --set-version Ubuntu 2` konvertiert werden (Distributionsnamen aus der Liste verwenden). `wsl -d Ubuntu` öffnet anschliessend die Linux-Shell.
+2. Im gewünschten Arbeitsordner eine `.env`-Datei erstellen (im Repository kann stattdessen `.env.example` kopiert werden):
 
-2. In der **Ubuntu-/WSL-Shell** Podman installieren und die Konfiguration vorbereiten:
-
-   ```bash
-   sudo apt update
-   sudo apt install -y podman git curl
-   git clone https://github.com/ALsbraun/Partner-App.git
-   cd Partner-App
-   cp .env.example .env
-   chmod 600 .env
-   nano .env
+   ```powershell
+   notepad .env
    ```
 
-   Für einen rein lokalen Test `BASE_URL=http://localhost:8000`, `COOKIE_SECURE=false` und `TRUST_PROXY=false` setzen. Ein eigenes langes, zufälliges `ADMIN_PASSWORD` festlegen. Diese HTTP-Einstellungen sind nicht für den produktiven Einsatz gedacht.
+   ```dotenv
+   BASE_URL=http://localhost:8000
+   ADMIN_USER=admin
+   ADMIN_PASSWORD=HIER-EIN-LANGES-ZUFAELLIGES-PASSWORT-EINTRAGEN
+   COOKIE_SECURE=false
+   TRUST_PROXY=false
+   ```
 
-3. Das fertige Image rootless starten (kein `sudo`):
+   Das Passwort ersetzen und die Datei als `.env` (nicht `.env.txt`) speichern. Diese HTTP-Einstellungen sind nur für den lokalen Test gedacht; keine echten Gastdaten ohne geeigneten TLS-geschützten Betrieb verwenden.
 
-   ```bash
-   podman pull ghcr.io/alsbraun/partner-app:latest
-   podman volume create partner-app-data
-   podman run -d --name partner-app \
-     --env-file .env \
-     -p 127.0.0.1:8000:8000 \
-     -v partner-app-data:/data:U \
-     --read-only --tmpfs /tmp \
-     --cap-drop ALL --security-opt no-new-privileges \
+3. Das öffentliche GHCR-Image laden und einmalig ein persistentes Volume anlegen. Den Besitzer des Volumes auf den unprivilegierten Benutzer des Images (UID/GID 10001) setzen:
+
+   ```powershell
+   $image = 'ghcr.io/alsbraun/partner-app:latest'
+   wslc pull $image
+   wslc volume create partner-app-data
+   wslc run --rm --user 0:0 -v partner-app-data:/data --entrypoint /bin/chown $image 10001:10001 /data
+   ```
+
+4. Die App mit WSLC im Hintergrund starten (Standardbenutzer des Images bleibt unprivilegiert):
+
+   ```powershell
+   wslc run -d --name partner-app `
+     --env-file .env `
+     -p 127.0.0.1:8000:8000 `
+     -v partner-app-data:/data `
+     --tmpfs /tmp --cap-drop ALL `
      ghcr.io/alsbraun/partner-app:latest
-   curl -fsS http://127.0.0.1:8000/healthz
+
+   wslc container list
+   curl.exe -fsS http://127.0.0.1:8000/healthz
    ```
 
-   Im Windows-Browser [http://localhost:8000/admin](http://localhost:8000/admin) öffnen und mit den Zugangsdaten aus `.env` anmelden. Die App ist nur lokal erreichbar; für externe Gäste einen geeigneten Server bzw. Kubernetes mit TLS verwenden.
+   Sobald der Healthcheck `ok` meldet, im Windows-Browser [http://localhost:8000/admin](http://localhost:8000/admin) öffnen und mit den Zugangsdaten aus `.env` anmelden. Der Port ist nur auf localhost veröffentlicht.
 
-4. Zum Aktualisieren das neue Image laden und den Container mit denselben Optionen neu erstellen. Die persistente Datenbank bleibt erhalten:
+5. Betrieb und Updates:
 
-   ```bash
-   podman pull ghcr.io/alsbraun/partner-app:latest
-   podman stop partner-app
-   podman rm partner-app
-   # podman run aus Schritt 3 erneut ausführen (gleiches Datenvolume)
+   ```powershell
+   wslc logs partner-app
+   wslc stop partner-app
+   wslc start partner-app
    ```
 
-   Nach einem Neustart von WSL/Windows kann der vorhandene Container mit `podman start partner-app` gestartet werden. Das Volume `partner-app-data` nicht löschen. Es liegt im Linux-Dateisystem der Distribution; die SQLite-Datenbank sollte nicht auf `/mnt/c` liegen. Für regelmässige Backups siehe Abschnitt 8.
+   Für ein Update zunächst `wslc pull ghcr.io/alsbraun/partner-app:latest`, anschliessend `wslc stop partner-app` und `wslc container remove partner-app` ausführen. Den Container mit dem `wslc run`-Befehl aus Schritt 4 neu starten. Das benannte Volume `partner-app-data` bleibt erhalten; nicht löschen und nicht neu initialisieren. Vor produktiven Updates ein Backup erstellen.
 
-Weitere Informationen: [WSL-Installation](https://learn.microsoft.com/windows/wsl/install), [Podman-Installation](https://podman.io/getting-started/installation).
+Die WSLC-Anleitung verwendet die von `wslc run --help` angebotenen Optionen. Der Windows-Container ist für lokale Tests vorgesehen; für die Veranstaltung Kubernetes oder einen geeigneten TLS-geschützten Server einsetzen.
 
 ### Beispiel nginx
 
@@ -205,7 +213,7 @@ docker compose exec event-app python -c "import sqlite3; c=sqlite3.connect('/dat
 - **Keine Anbindung** an Typo3, Partnerzone, Teams oder ein SSO.
 - **Eine Instanz, ein Prozess.** Nicht horizontal skalierbar. Für 100 bis 110 Gäste ausreichend, für mehrere hundert gleichzeitige Nutzer nicht getestet.
 - **Wetter** wird manuell eingetragen (der kostenlose Dienst Open-Meteo ist laut seiner Dokumentation für nicht-kommerzielle Nutzung gedacht).
-- **Nicht getestet:** der Betrieb hinter dem produktiven Reverse Proxy mit TLS, das Deployment im Ziel-Kubernetes-Cluster und Mobilfunk am Veranstaltungsort. GitHub Actions baut und testet den Container auf AMD64 und ARM64 vor der Veröffentlichung. Ein Probelauf auf Windows/WSL2 oder im tatsächlichen Ziel-Cluster vor dem Event bleibt erforderlich.
+- **Nicht getestet:** der Betrieb hinter dem produktiven Reverse Proxy mit TLS, das Deployment im Ziel-Kubernetes-Cluster und Mobilfunk am Veranstaltungsort. GitHub Actions baut und testet den Container auf AMD64 und ARM64 vor der Veröffentlichung. Ein Probelauf auf Windows mit WSLC oder im tatsächlichen Ziel-Cluster vor dem Event bleibt erforderlich.
 
 ## 11. Tests
 
