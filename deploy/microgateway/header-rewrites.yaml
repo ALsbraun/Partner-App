@@ -1,0 +1,47 @@
+apiVersion: microgateway.airlock.com/v1alpha1
+kind: HeaderRewrites
+metadata:
+  name: partner-event-headers
+spec:
+  request:
+    allow:
+      matchingHeaders:
+        builtIn:
+          standardHeaders: true
+        custom:
+          - name: Preserve application CSRF marker
+            headers:
+              - name:
+                  matcher:
+                    exact: X-Requested-With
+          - name: Preserve application authentication and session headers
+            headers:
+              - name:
+                  matcher:
+                    exact: Authorization
+              - name:
+                  matcher:
+                    exact: Cookie
+    add:
+      custom:
+        # Flask ProxyFix trusts exactly one proxy. Never forward arbitrary client values.
+        - name: Set trusted forwarding headers
+          mode: OverwriteOrAdd
+          headers:
+            - name: X-Forwarded-For
+              value: "%DOWNSTREAM_REMOTE_ADDRESS_WITHOUT_PORT%"
+            - name: X-Forwarded-Proto
+              value: https
+            - name: X-Forwarded-Host
+              value: event.example.com
+  response:
+    add:
+      builtIn:
+        # Preserve the app-specific CSP (including its script hashes) instead of replacing it.
+        csp: false
+      custom:
+        - name: Do not leak guest invitation links as referrers
+          mode: OverwriteOrAdd
+          headers:
+            - name: Referrer-Policy
+              value: no-referrer

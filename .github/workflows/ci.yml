@@ -55,6 +55,42 @@ jobs:
           go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
           "$(go env GOPATH)/bin/actionlint" -color
 
+  kubernetes:
+    name: Validate Kubernetes and Microgateway manifests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Render and validate templates against the real CRD schemas
+        env:
+          EVENT_HOST: event.ci.invalid
+          ACME_EMAIL: ci@example.invalid
+        run: |
+          set -euo pipefail
+          source deploy/microgateway/versions.env
+          bash -n deploy/microgateway/render.sh
+          bash -n deploy/microgateway/install-controllers.sh
+          kind create cluster --name partner-app-ci --wait 120s
+          kubectl create namespace partner-app
+          kubectl apply --server-side -f "https://github.com/kubernetes-sigs/gateway-api/releases/download/${GATEWAY_API_VERSION}/standard-install.yaml"
+          kubectl apply --server-side -f "https://github.com/cert-manager/cert-manager/releases/download/${CERT_MANAGER_VERSION}/cert-manager.crds.yaml"
+          helm show crds oci://quay.io/airlockcharts/microgateway --version "$MICROGATEWAY_VERSION" | kubectl apply --server-side -f -
+          kubectl wait --for=condition=Established --timeout=120s crd/gateways.gateway.networking.k8s.io crd/httproutes.gateway.networking.k8s.io crd/certificates.cert-manager.io crd/issuers.cert-manager.io crd/gatewayparameters.microgateway.airlock.com crd/telemetries.microgateway.airlock.com crd/contentsecuritypolicies.microgateway.airlock.com crd/denyrules.microgateway.airlock.com crd/limits.microgateway.airlock.com crd/headerrewrites.microgateway.airlock.com
+          kubectl apply --dry-run=server --validate=strict -f deploy/microgateway/bootstrap/gatewayclass.yaml
+          kubectl -n partner-app apply --dry-run=server --validate=strict -k deploy/k8s
+          for mode in bootstrap full; do
+            manifest="$(mktemp)"
+            bash deploy/microgateway/render.sh "$mode" > "$manifest"
+            test -s "$manifest"
+            if grep -Eq 'event\.example\.com|admin@example\.com' "$manifest"; then
+              echo 'Unresolved deployment placeholder'; exit 1
+            fi
+            kubectl apply --dry-run=server --validate=strict -f "$manifest"
+            rm "$manifest"
+          done
+
   audit:
     name: Python vulnerability audit
     runs-on: ubuntu-24.04
@@ -199,7 +235,7 @@ jobs:
   gate:
     name: CI gate
     if: always()
-    needs: [python, audit, dependency-review, codeql, container]
+    needs: [python, audit, dependency-review, codeql, container, kubernetes]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     env:
@@ -209,11 +245,12 @@ jobs:
       REVIEW: ${{ needs.dependency-review.result }}
       CODEQL: ${{ needs.codeql.result }}
       CONTAINER: ${{ needs.container.result }}
+      KUBERNETES: ${{ needs.kubernetes.result }}
     steps:
       - name: Require all checks to succeed
         run: |
           set -euo pipefail
-          for result in "$PYTHON" "$AUDIT" "$CODEQL" "$CONTAINER"; do
+          for result in "$PYTHON" "$AUDIT" "$CODEQL" "$CONTAINER" "$KUBERNETES"; do
             test "$result" = success
           done
           if [ "$EVENT" = pull_request ]; then

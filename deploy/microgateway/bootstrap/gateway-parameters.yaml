@@ -1,0 +1,23 @@
+apiVersion: microgateway.airlock.com/v1alpha1
+kind: GatewayParameters
+metadata:
+  name: partner-event-gateway
+spec:
+  logging:
+    level: info
+  kubernetes:
+    service:
+      type: LoadBalancer
+      externalTrafficPolicy: Local
+    deployment:
+      replicas: 1
+  defaults:
+    # Do not trust a client-supplied forwarding header on a directly exposed VPS.
+    downstream:
+      remoteIP:
+        connectionIP: {}
+    # Premium WAF protection by default; per-route settings refine it.
+    contentSecurity:
+      secured: {}
+    telemetryRef:
+      name: partner-event-telemetry

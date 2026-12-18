@@ -1,0 +1,21 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: partner-event-gateway
+spec:
+  gatewayClassName: airlock-microgateway
+  infrastructure:
+    parametersRef:
+      group: microgateway.airlock.com
+      kind: GatewayParameters
+      name: partner-event-gateway
+  # Initially HTTP only so the ACME challenge can be answered without a TLS Secret.
+  # The full overlay adds HTTPS after the certificate is ready.
+  listeners:
+    - name: http
+      hostname: event.example.com
+      port: 80
+      protocol: HTTP
+      allowedRoutes:
+        namespaces:
+          from: Same

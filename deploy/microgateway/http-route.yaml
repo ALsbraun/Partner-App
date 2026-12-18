@@ -1,0 +1,23 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: partner-event-http-redirect
+spec:
+  parentRefs:
+    - name: partner-event-gateway
+      sectionName: http
+  hostnames:
+    - event.example.com
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      filters:
+        - type: RequestRedirect
+          requestRedirect:
+            scheme: https
+            port: 443
+            statusCode: 301
+  # The cert-manager HTTP-01 solver uses an Exact path, which takes precedence
+  # over this PathPrefix route during initial issuance and renewals.

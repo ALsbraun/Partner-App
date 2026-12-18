@@ -1,0 +1,30 @@
+apiVersion: microgateway.airlock.com/v1alpha1
+kind: Telemetry
+metadata:
+  name: partner-event-telemetry
+spec:
+  logging:
+    accessLog:
+      format:
+        json:
+          "@timestamp": "%START_TIME(%Y-%m-%dT%T.%3f%z)%"
+          log:
+            logger: access
+            level: info
+          event:
+            type: "%EVENT_TYPE%"
+            duration: "%DURATION_IN_NANOSECONDS%"
+          airlock:
+            summary:
+              action: "%SUMMARY_ACTION%"
+          http:
+            request:
+              id: "%STREAM_ID%"
+              method: "%REQ(:METHOD):100%"
+            response:
+              status_code: "%RESPONSE_CODE%"
+          network:
+            forwarded_ip: "%DOWNSTREAM_REMOTE_ADDRESS_WITHOUT_PORT%"
+          # Deliberately omit the raw path, query, redirect Location, referrer,
+          # cookies, authorization headers and detailed blocked payloads.
+          # The application has bearer secrets in /a/<token> and /admin/qr/<token>.svg.

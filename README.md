@@ -1,6 +1,6 @@
 # Airlock Partner Event 2027: Event-App
 
-**Fertiges Container-Image:** `ghcr.io/alsbraun/partner-app:latest` (Linux/AMD64 und Linux/ARM64). **Deployment:** [Kubernetes/K3s](deploy/README.md#kubernetes--k3s), [Podman](deploy/README.md#podman-rootless), [Windows mit WSLC](#windows-mit-wslc), [GitHub Actions und Security-Checks](deploy/README.md#ci-security-und-dependency-updates).
+**Fertiges Container-Image:** `ghcr.io/alsbraun/partner-app:latest` (Linux/AMD64 und Linux/ARM64). **Deployment:** [K3s-VPS mit Airlock Microgateway](deploy/microgateway/README.md), [Kubernetes/K3s](deploy/README.md#kubernetes--k3s), [Podman](deploy/README.md#podman-rootless), [Windows mit WSLC](#windows-mit-wslc), [GitHub Actions und Security-Checks](deploy/README.md#ci-security-und-dependency-updates).
 
 Gäste-App für das Partner Event am 26. und 27. Januar 2027 (Stoos Lodge). Die App ist auf Englisch, diese Anleitung auf Deutsch.
 
@@ -12,13 +12,13 @@ Funktionen für das Eventteam (`/admin`): Gästeliste importieren, persönliche 
 - **Ein Container**, Python (Version gemäss Dockerfile, automatisch aktualisiert), Flask, gunicorn, SQLite. Keine weitere Datenbank, kein Cache, keine Message-Queue.
 - **Alle Daten** liegen im Volume `/data` (SQLite-Datei `event.db`, Inhalte `content.json`, Cookie-Geheimnis `secret_key`).
 - **Kein Ausgang ins Internet nötig.** Die App lädt nichts von Dritten (keine Fonts, kein CDN, keine Tracker). Das Frontend ist eine einzelne HTML-Datei.
-- **TLS macht der Reverse Proxy.** Der Container spricht HTTP auf Port 8000 und ist nur an `127.0.0.1` gebunden.
+- **TLS macht der Reverse Proxy.** Der Container spricht HTTP auf Port 8000. In K3s ist der Service intern erreichbar, für einen VPS empfiehlt sich der Airlock Microgateway; bei lokalen Tests ist der Host-Port standardmässig nur an `127.0.0.1` gebunden.
 - **Ein Prozess, acht Threads** (`--workers 1 --threads 8`). Das ist Absicht: SQLite und das Rate-Limit im Arbeitsspeicher setzen einen Prozess voraus. Das reicht für 100 bis 110 Gäste (siehe Lasttest unten).
 - Die Gäste fragen alle 10 Sekunden nach Neuigkeiten (Polling). Es gibt keine WebSockets.
 
 ## 2. Schnellstart
 
-Für Kubernetes/K3s die [Kubernetes-Manifeste und Anleitung](deploy/README.md#kubernetes--k3s) verwenden. Der folgende Docker-Compose-Start baut das Image lokal aus dem Quellcode. Für die Nutzung des fertigen GHCR-Images unter Linux oder Windows siehe [Podman](deploy/README.md#podman-rootless) bzw. [WSLC](#windows-mit-wslc).
+Für einen öffentlich erreichbaren VPS die [K3s-Installation mit Airlock Microgateway, Gateway API, WAF und automatischem TLS](deploy/microgateway/README.md) verwenden. Für andere Kubernetes-Cluster gibt es die [generischen Kubernetes-Manifeste und Anleitung](deploy/README.md#kubernetes--k3s). Der folgende Docker-Compose-Start baut das Image lokal aus dem Quellcode. Für die Nutzung des fertigen GHCR-Images unter Linux oder Windows siehe [Podman](deploy/README.md#podman-rootless) bzw. [WSLC](#windows-mit-wslc).
 
 Voraussetzungen: Docker mit Compose, eine Domain (z. B. `event.example.com`), ein Reverse Proxy mit gültigem TLS-Zertifikat.
 

@@ -1,0 +1,50 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: partner-app
+resources:
+  - ../k8s
+  - bootstrap
+  - http-route.yaml
+  - https-route.yaml
+  - content-security-policy.yaml
+  - deny-rules.yaml
+  - limits.yaml
+  - header-rewrites.yaml
+  - network-policy.yaml
+patches:
+  - target:
+      kind: ConfigMap
+      version: v1
+      name: partner-app
+    patch: |-
+      - op: add
+        path: /data/BASE_URL
+        value: https://event.example.com
+      - op: add
+        path: /data/COOKIE_SECURE
+        value: "true"
+      - op: add
+        path: /data/TRUST_PROXY
+        value: "true"
+  - target:
+      group: gateway.networking.k8s.io
+      version: v1
+      kind: Gateway
+      name: partner-event-gateway
+    patch: |-
+      - op: add
+        path: /spec/listeners/-
+        value:
+          name: https
+          hostname: event.example.com
+          port: 443
+          protocol: HTTPS
+          tls:
+            mode: Terminate
+            certificateRefs:
+              - name: partner-event-tls
+                kind: Secret
+                group: ""
+          allowedRoutes:
+            namespaces:
+              from: Same

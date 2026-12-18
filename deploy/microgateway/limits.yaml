@@ -1,0 +1,16 @@
+apiVersion: microgateway.airlock.com/v1alpha1
+kind: Limits
+metadata:
+  name: partner-event-limits
+spec:
+  settings:
+    threatHandlingMode: Block
+  request:
+    limited:
+      general:
+        bodySize: 512Ki
+      json:
+        # Match Flask MAX_CONTENT_LENGTH; the admin can edit the full agenda JSON.
+        bodySize: 512Ki
+      multipart:
+        bodySize: 512Ki

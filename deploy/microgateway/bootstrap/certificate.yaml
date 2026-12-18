@@ -1,0 +1,14 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: partner-event-tls
+spec:
+  secretName: partner-event-tls
+  dnsNames:
+    - event.example.com
+  issuerRef:
+    name: partner-event-acme
+    kind: Issuer
+    group: cert-manager.io
+  privateKey:
+    rotationPolicy: Always

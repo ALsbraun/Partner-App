@@ -1,0 +1,10 @@
+apiVersion: microgateway.airlock.com/v1alpha1
+kind: DenyRules
+metadata:
+  name: partner-event-deny-rules
+spec:
+  request:
+    builtIn:
+      settings:
+        level: Standard
+        threatHandlingMode: Block

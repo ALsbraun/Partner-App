@@ -1,0 +1,17 @@
+apiVersion: microgateway.airlock.com/v1alpha1
+kind: ContentSecurityPolicy
+metadata:
+  name: partner-event-waf
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: partner-event-app
+  secured:
+    limitsRef:
+      name: partner-event-limits
+    headerRewritesRef:
+      name: partner-event-headers
+    filter:
+      denyRulesRef:
+        name: partner-event-deny-rules

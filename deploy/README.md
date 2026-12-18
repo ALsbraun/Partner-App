@@ -52,6 +52,10 @@ Ubuntu-Distribution, Podman oder Docker Desktop ist dafuer nicht erforderlich.
 
 ## Kubernetes / K3s
 
+Für einen öffentlichen K3s-VPS gibt es eine vollständige [Airlock-Microgateway-Variante](microgateway/README.md)
+mit Gateway API, ServiceLB, Premium-WAF, cert-manager/Let's Encrypt, sicheren Proxy-Headern,
+datenschutzfreundlichen Access-Logs und NetworkPolicy. Empfohlen: 4 vCPU, 8 GB RAM.
+
 Der Beispiel-Deployment nutzt genau **eine Replik**, die Recreate-Strategie,
 eine RWO-PVC fuer SQLite und /data, Health-Probes sowie Restricted-Pod-Security.
 Vor Deployment die URL in k8s/configmap.yaml setzen; bei Bedarf StorageClass
@@ -68,8 +72,8 @@ kubectl -n partner-app rollout status deployment/partner-app
 kubectl -n partner-app port-forward svc/partner-app 8000:8000
 ```
 
-Ein Gateway API HTTPRoute / Ingress ist bewusst nicht enthalten: Domain,
-Gateway und Certificate werden vom jeweiligen Cluster vorgegeben.
+Der generische Basisordner enthält bewusst kein HTTPRoute-/Ingress-Manifest.
+Die [Microgateway-Variante](microgateway/README.md) ergänzt Gateway und TLS.
 TLS und die Proxy-Header konfigurieren; Access-Logs mit persoenlichen Token
 vermeiden. Die Service-URL ist intern HTTP auf Port 8000.
 SQLite und der In-Memory-Rate-Limiter erlauben keine zweite Replik.
@@ -80,6 +84,8 @@ SQLite und der In-Memory-Rate-Limiter erlauben keine zweite Replik.
   pytest, pip check, actionlint, pip-audit (auch transitive Abhaengigkeiten).
 - GitHub Dependency Review: neue Schwachstellen ab Moderate blockieren PRs.
 - CodeQL: Python und JavaScript/TypeScript, Ergebnisse unter Security.
+- Kubernetes: Kustomize-Rendering und serverseitige Manifestvalidierung in Kind gegen die
+  versionierten Gateway API-, cert-manager- und Microgateway-CRDs.
 - Trivy: vollstaendige CVE-Reports und CycloneDX SBOM je Architektur als
   Actions-Artefakt. Fixbare High-/Critical-Container-CVEs blockieren den
   Build; nicht fixbare CVEs bleiben im vollstaendigen Report sichtbar.

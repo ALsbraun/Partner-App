@@ -1,6 +1,8 @@
 .env
 .env.*
 .git
+.local
+microgateway-license.txt
 .github
 tests
 tools

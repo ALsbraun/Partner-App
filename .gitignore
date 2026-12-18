@@ -1,6 +1,8 @@
 .env
+microgateway-license.txt
 __pycache__/
 *.pyc
 .pytest_cache/
 .ruff_cache/
 .venv/
+/.local/

@@ -26,6 +26,11 @@
         "python"
       ],
       "pinDigests": true
+    },
+    {
+      "description": "Gateway API 1.6 is the latest minor supported by Microgateway 5.2; review this actual compatibility range with future Microgateway releases",
+      "matchPackageNames": ["kubernetes-sigs/gateway-api"],
+      "allowedVersions": "<1.7.0"
     }
   ],
   "customManagers": [
@@ -36,6 +41,13 @@
       "matchStrings": ["go install github\\.com/rhysd/actionlint/cmd/actionlint@(?<currentValue>v[0-9]+\\.[0-9]+\\.[0-9]+)"],
       "depNameTemplate": "rhysd/actionlint",
       "datasourceTemplate": "github-tags",
+      "versioningTemplate": "semver"
+    },
+    {
+      "customType": "regex",
+      "description": "Keep the Kubernetes controller releases and Gateway API CRDs current",
+      "managerFilePatterns": ["/^deploy\\/microgateway\\/versions\\.env$/"],
+      "matchStrings": ["# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\s+[A-Z_]+=(?<currentValue>[^\\s]+)"],
       "versioningTemplate": "semver"
     }
   ]
