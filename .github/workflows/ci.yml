@@ -114,7 +114,7 @@ jobs:
     env:
       LOCAL_IMAGE: partner-app:ci
       ARCH: ${{ matrix.arch }}
-      TRIVY_CACHE_DIR: ${{ runner.temp }}/trivy-cache
+      TRIVY_CACHE_DIR: ${{ github.workspace }}/.cache/trivy
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -153,7 +153,7 @@ jobs:
           output: trivy-report.json
           exit-code: '0'
           cache: false
-          cache-dir: ${{ runner.temp }}/trivy-cache
+          cache-dir: ${{ github.workspace }}/.cache/trivy
           timeout: 10m
       - name: Generate CycloneDX SBOM
         run: trivy image --skip-db-update --format cyclonedx --output sbom.cdx.json "$LOCAL_IMAGE"
@@ -216,6 +216,7 @@ jobs:
     name: Publish multi-arch image to GHCR
     needs: gate
     if: >-
+      always() && needs.gate.result == 'success' &&
       (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
       (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
     runs-on: ubuntu-24.04

@@ -1,6 +1,9 @@
-FROM python:3.12-slim
+FROM python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
 
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 DATA_DIR=/data
+
+# Security updates may be available before the upstream base image is rebuilt.
+RUN apt-get update && apt-get upgrade -y --with-new-pkgs --no-install-recommends && rm -rf /var/lib/apt/lists/*
 
 RUN groupadd --system --gid 10001 app \
  && useradd --system --uid 10001 --gid 10001 --create-home app \
@@ -22,4 +25,4 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=10s \
 
 # Ein Worker mit mehreren Threads: SQLite und das Rate-Limit im Arbeitsspeicher setzen genau einen Prozess voraus.
 # Kein Access-Log: Der Zugangs-Token steht im Pfad des Links.
-CMD ["gunicorn", "--bind", "0.0.0.0:8000", "--workers", "1", "--threads", "8", "--timeout", "30", "app.server:create_app()"]
+CMD ["gunicorn", "--bind", "0.0.0.0:8000", "--workers", "1", "--threads", "8", "--timeout", "30", "--no-control-socket", "app.server:create_app()"]
