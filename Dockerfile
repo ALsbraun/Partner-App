@@ -1,4 +1,4 @@
-FROM python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+FROM python:3.15.3-slim@sha256:b70a7fb3e60ceaf202ec9643be7d05cfddd334840ec58c54cda64242d743e41d
 
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 DATA_DIR=/data
 
@@ -11,7 +11,12 @@ RUN groupadd --system --gid 10001 app \
 
 WORKDIR /srv
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+# Package installation tools are not required at runtime. Remove them, including
+# bundled bootstrap wheels that may contain older vulnerable library versions.
+RUN python -m pip install --no-cache-dir -r requirements.txt \
+ && python -m pip check \
+ && python -m pip uninstall -y setuptools pip \
+ && rm -rf "$(python -c 'import sysconfig; print(sysconfig.get_path("stdlib"))')/ensurepip"
 
 COPY app ./app
 COPY data/content.default.json ./data/content.default.json
