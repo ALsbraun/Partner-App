@@ -41,6 +41,13 @@ Bei lokalem Test ohne Proxy COOKIE_SECURE=false und TRUST_PROXY=false setzen.
 Ein Update: Container stoppen und entfernen, neues Image pullen und mit
 demselben Volume neu starten. Volume nicht loeschen.
 
+## Windows / WSL2
+
+Das gleiche GHCR-Image laeuft mit Podman in WSL2 (Ubuntu) unter Windows.
+Die [Schritt-fuer-Schritt-Anleitung fuer Windows](../README.md#windows-mit-wsl2)
+enthaelt Installation, rootless Containerstart, lokalen Zugriff im Windows-Browser
+und Updates mit persistentem Volume. Docker Desktop ist nicht erforderlich.
+
 ## Kubernetes / K3s
 
 Der Beispiel-Deployment nutzt genau **eine Replik**, die Recreate-Strategie,
@@ -67,7 +74,7 @@ SQLite und der In-Memory-Rate-Limiter erlauben keine zweite Replik.
 
 ## CI, Security und Dependency Updates
 
-- CI: Python 3.12, Ruff (Syntax und undefinierte Namen), Node-Syntaxcheck,
+- CI: Python-Version automatisch aus dem Dockerfile, Ruff (Syntax und undefinierte Namen), Node-Syntaxcheck,
   pytest, pip check, actionlint, pip-audit (auch transitive Abhaengigkeiten).
 - GitHub Dependency Review: neue Schwachstellen ab Moderate blockieren PRs.
 - CodeQL: Python und JavaScript/TypeScript, Ergebnisse unter Security.
@@ -76,7 +83,7 @@ SQLite und der In-Memory-Rate-Limiter erlauben keine zweite Replik.
   Build; nicht fixbare CVEs bleiben im vollstaendigen Report sichtbar.
 - CI laeuft bei Push/PR und taeglich. Ein separater taeglicher Scan prueft das
   tatsaechlich publizierte latest-Image je Architektur.
-- Renovate: Python-Pakete und Python-3.12-Basisimage (inkl. Digests).
+- Renovate: Python-Pakete, Python-Basisimage (alle stabilen Versionsupdates inkl. Digests) und actionlint.
   Dependabot: Security-Updates fuer pip und regulaere GitHub-Actions-Updates.
 - Ein separater, privilegierter Workflow merged ausschliesslich erfolgreiche
   Dependabot-/Renovate-PRs aus dem eigenen Repo per Squash. Er fuehrt keinen

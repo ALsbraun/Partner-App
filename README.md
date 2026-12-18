@@ -1,6 +1,6 @@
 # Airlock Partner Event 2027: Event-App
 
-**Container-Image, GitHub Actions, Security-Checks und Kubernetes-/Podman-Anleitung:** [Deployment & CI](deploy/README.md).
+**Fertiges Container-Image:** `ghcr.io/alsbraun/partner-app:latest` (Linux/AMD64 und Linux/ARM64). **Deployment:** [Kubernetes/K3s](deploy/README.md#kubernetes--k3s), [Podman](deploy/README.md#podman-rootless), [Windows mit WSL2](#windows-mit-wsl2), [GitHub Actions und Security-Checks](deploy/README.md#ci-security-und-dependency-updates).
 
 Gäste-App für das Partner Event am 26. und 27. Januar 2027 (Stoos Lodge). Die App ist auf Englisch, diese Anleitung auf Deutsch.
 
@@ -9,7 +9,7 @@ Funktionen für das Eventteam (`/admin`): Gästeliste importieren, persönliche 
 
 ## 1. Überblick für den Techniker
 
-- **Ein Container**, Python 3.12, Flask, gunicorn, SQLite. Keine weitere Datenbank, kein Cache, keine Message-Queue.
+- **Ein Container**, Python (Version gemäss Dockerfile, automatisch aktualisiert), Flask, gunicorn, SQLite. Keine weitere Datenbank, kein Cache, keine Message-Queue.
 - **Alle Daten** liegen im Volume `/data` (SQLite-Datei `event.db`, Inhalte `content.json`, Cookie-Geheimnis `secret_key`).
 - **Kein Ausgang ins Internet nötig.** Die App lädt nichts von Dritten (keine Fonts, kein CDN, keine Tracker). Das Frontend ist eine einzelne HTML-Datei.
 - **TLS macht der Reverse Proxy.** Der Container spricht HTTP auf Port 8000 und ist nur an `127.0.0.1` gebunden.
@@ -17,6 +17,8 @@ Funktionen für das Eventteam (`/admin`): Gästeliste importieren, persönliche 
 - Die Gäste fragen alle 10 Sekunden nach Neuigkeiten (Polling). Es gibt keine WebSockets.
 
 ## 2. Schnellstart
+
+Für Kubernetes/K3s die [Kubernetes-Manifeste und Anleitung](deploy/README.md#kubernetes--k3s) verwenden. Der folgende Docker-Compose-Start baut das Image lokal aus dem Quellcode. Für die Nutzung des fertigen GHCR-Images unter Linux oder Windows siehe [Podman](deploy/README.md#podman-rootless) bzw. [WSL2](#windows-mit-wsl2).
 
 Voraussetzungen: Docker mit Compose, eine Domain (z. B. `event.example.com`), ein Reverse Proxy mit gültigem TLS-Zertifikat.
 
@@ -29,6 +31,62 @@ curl -s http://127.0.0.1:8000/healthz     # Antwort: ok
 ```
 
 Danach den Reverse Proxy auf `http://127.0.0.1:8000` zeigen lassen (Beispiel unten), `https://<BASE_URL>/admin` öffnen und mit `ADMIN_USER` / `ADMIN_PASSWORD` anmelden.
+
+### Windows mit WSL2
+
+Unter Windows 10/11 kann die App als Linux-Container direkt in WSL2 mit Podman betrieben werden. Docker Desktop ist nicht erforderlich. Um das fertige öffentliche GHCR-Image zu verwenden, muss weder Python auf Windows installiert noch der Quellcode kompiliert werden.
+
+1. Falls WSL noch nicht installiert ist, PowerShell als Administrator öffnen:
+
+   ```powershell
+   wsl --install -d Ubuntu
+   ```
+
+   Windows bei Aufforderung neu starten und Ubuntu einrichten (Linux-Benutzer anlegen). Mit `wsl --list --verbose` die WSL-Version prüfen; sie muss `2` sein. Bei einer bestehenden WSL1-Installation kann die Distribution mit `wsl --set-version Ubuntu 2` konvertiert werden (Distributionsnamen aus der Liste verwenden). `wsl -d Ubuntu` öffnet anschliessend die Linux-Shell.
+
+2. In der **Ubuntu-/WSL-Shell** Podman installieren und die Konfiguration vorbereiten:
+
+   ```bash
+   sudo apt update
+   sudo apt install -y podman git curl
+   git clone https://github.com/ALsbraun/Partner-App.git
+   cd Partner-App
+   cp .env.example .env
+   chmod 600 .env
+   nano .env
+   ```
+
+   Für einen rein lokalen Test `BASE_URL=http://localhost:8000`, `COOKIE_SECURE=false` und `TRUST_PROXY=false` setzen. Ein eigenes langes, zufälliges `ADMIN_PASSWORD` festlegen. Diese HTTP-Einstellungen sind nicht für den produktiven Einsatz gedacht.
+
+3. Das fertige Image rootless starten (kein `sudo`):
+
+   ```bash
+   podman pull ghcr.io/alsbraun/partner-app:latest
+   podman volume create partner-app-data
+   podman run -d --name partner-app \
+     --env-file .env \
+     -p 127.0.0.1:8000:8000 \
+     -v partner-app-data:/data:U \
+     --read-only --tmpfs /tmp \
+     --cap-drop ALL --security-opt no-new-privileges \
+     ghcr.io/alsbraun/partner-app:latest
+   curl -fsS http://127.0.0.1:8000/healthz
+   ```
+
+   Im Windows-Browser [http://localhost:8000/admin](http://localhost:8000/admin) öffnen und mit den Zugangsdaten aus `.env` anmelden. Die App ist nur lokal erreichbar; für externe Gäste einen geeigneten Server bzw. Kubernetes mit TLS verwenden.
+
+4. Zum Aktualisieren das neue Image laden und den Container mit denselben Optionen neu erstellen. Die persistente Datenbank bleibt erhalten:
+
+   ```bash
+   podman pull ghcr.io/alsbraun/partner-app:latest
+   podman stop partner-app
+   podman rm partner-app
+   # podman run aus Schritt 3 erneut ausführen (gleiches Datenvolume)
+   ```
+
+   Nach einem Neustart von WSL/Windows kann der vorhandene Container mit `podman start partner-app` gestartet werden. Das Volume `partner-app-data` nicht löschen. Es liegt im Linux-Dateisystem der Distribution; die SQLite-Datenbank sollte nicht auf `/mnt/c` liegen. Für regelmässige Backups siehe Abschnitt 8.
+
+Weitere Informationen: [WSL-Installation](https://learn.microsoft.com/windows/wsl/install), [Podman-Installation](https://podman.io/getting-started/installation).
 
 ### Beispiel nginx
 
@@ -147,7 +205,7 @@ docker compose exec event-app python -c "import sqlite3; c=sqlite3.connect('/dat
 - **Keine Anbindung** an Typo3, Partnerzone, Teams oder ein SSO.
 - **Eine Instanz, ein Prozess.** Nicht horizontal skalierbar. Für 100 bis 110 Gäste ausreichend, für mehrere hundert gleichzeitige Nutzer nicht getestet.
 - **Wetter** wird manuell eingetragen (der kostenlose Dienst Open-Meteo ist laut seiner Dokumentation für nicht-kommerzielle Nutzung gedacht).
-- **Nicht getestet:** der Docker-Build selbst (das Image konnte in der Entwicklungsumgebung nicht gebaut werden, weil Docker Hub dort gesperrt war), der Betrieb hinter einem echten Reverse Proxy mit TLS, Mobilfunk am Veranstaltungsort. Die Anwendung wurde mit gunicorn direkt, automatischen Tests und einem Browser-Durchlauf geprüft. Das `Dockerfile` ist aus Standardbausteinen aufgebaut, einen Probelauf vor dem Event sollte der Techniker einplanen.
+- **Nicht getestet:** der Betrieb hinter dem produktiven Reverse Proxy mit TLS, das Deployment im Ziel-Kubernetes-Cluster und Mobilfunk am Veranstaltungsort. GitHub Actions baut und testet den Container auf AMD64 und ARM64 vor der Veröffentlichung. Ein Probelauf auf Windows/WSL2 oder im tatsächlichen Ziel-Cluster vor dem Event bleibt erforderlich.
 
 ## 11. Tests
 

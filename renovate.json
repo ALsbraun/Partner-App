@@ -5,7 +5,8 @@
   ],
   "enabledManagers": [
     "pip_requirements",
-    "dockerfile"
+    "dockerfile",
+    "custom.regex"
   ],
   "timezone": "Europe/Berlin",
   "semanticCommits": "enabled",
@@ -17,15 +18,25 @@
   "minimumReleaseAge": "0 days",
   "packageRules": [
     {
-      "description": "Pin base image by digest; update patch releases and digests of the supported Python 3.12 line",
+      "description": "Pin the Python base image by digest; allow all subsequent stable versions",
       "matchManagers": [
         "dockerfile"
       ],
       "matchPackageNames": [
         "python"
       ],
-      "allowedVersions": "/^3\\.12(?:\\.\\d+)?-slim$/",
       "pinDigests": true
+    }
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Keep the pinned actionlint CLI up to date",
+      "managerFilePatterns": ["/^\\.github\\/workflows\\/ci\\.yml$/"],
+      "matchStrings": ["go install github\\.com/rhysd/actionlint/cmd/actionlint@(?<currentValue>v[0-9]+\\.[0-9]+\\.[0-9]+)"],
+      "depNameTemplate": "rhysd/actionlint",
+      "datasourceTemplate": "github-tags",
+      "versioningTemplate": "semver"
     }
   ]
 }
