@@ -11,7 +11,12 @@ RUN groupadd --system --gid 10001 app \
 
 WORKDIR /srv
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+# Package installation tools are not required at runtime. Remove them, including
+# bundled bootstrap wheels that may contain older vulnerable library versions.
+RUN python -m pip install --no-cache-dir -r requirements.txt \
+ && python -m pip check \
+ && python -m pip uninstall -y setuptools pip \
+ && rm -rf "$(python -c 'import sysconfig; print(sysconfig.get_path("stdlib"))')/ensurepip"
 
 COPY app ./app
 COPY data/content.default.json ./data/content.default.json
