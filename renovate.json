@@ -2,5 +2,30 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
     "config:recommended"
+  ],
+  "enabledManagers": [
+    "pip_requirements",
+    "dockerfile"
+  ],
+  "timezone": "Europe/Berlin",
+  "semanticCommits": "enabled",
+  "semanticCommitType": "fix",
+  "semanticCommitScope": "deps",
+  "automerge": false,
+  "rebaseWhen": "behind-base-branch",
+  "prConcurrentLimit": 10,
+  "minimumReleaseAge": "0 days",
+  "packageRules": [
+    {
+      "description": "Pin base image by digest; update patch releases and digests of the supported Python 3.12 line",
+      "matchManagers": [
+        "dockerfile"
+      ],
+      "matchPackageNames": [
+        "python"
+      ],
+      "allowedVersions": "/^3\\.12(?:\\.\\d+)?-slim$/",
+      "pinDigests": true
+    }
   ]
 }

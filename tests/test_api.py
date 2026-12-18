@@ -15,7 +15,7 @@ ADMIN = {"Authorization": "Basic " + base64.b64encode(b"admin:secret-pw").decode
 def env(monkeypatch):
     d = tempfile.mkdtemp()
     monkeypatch.setenv("DATA_DIR", d)
-    app = create_app({"COOKIE_SECURE": False, "ADMIN_PASSWORD": "secret-pw", "TESTING": True})
+    app = create_app({"COOKIE_SECURE": False, "ADMIN_PASSWORD": "secret-pw", "TOKEN_EXPIRES": "2099-12-31", "TESTING": True})
     return app
 
 

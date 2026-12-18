@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: partner-app
+data:
+  BASE_URL: https://event.example.com
+  ADMIN_USER: admin
+  TOKEN_EXPIRES: "2027-02-28"
+  COOKIE_SECURE: "true"
+  TRUST_PROXY: "true"

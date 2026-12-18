@@ -1,5 +1,7 @@
 # Airlock Partner Event 2027: Event-App
 
+**Container-Image, GitHub Actions, Security-Checks und Kubernetes-/Podman-Anleitung:** [Deployment & CI](deploy/README.md).
+
 Gäste-App für das Partner Event am 26. und 27. Januar 2027 (Stoos Lodge). Die App ist auf Englisch, diese Anleitung auf Deutsch.
 
 Funktionen für die Gäste: Agenda mit eigener Auswahl (Topic Tables, Breakouts), Now/Next, Chat mit dem Eventteam, Fragen an Sprecher mit Votes, Mitteilungen des Eventteams, Speisekarte, Wetter, Hotelplan, Karten-Links, Teilnehmerverzeichnis (nur mit Einwilligung), Feedback.
