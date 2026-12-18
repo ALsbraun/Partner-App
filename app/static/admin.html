@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Event admin</title>
+<style>
+:root{--ink:#39373a;--brand:#00334e;--line:#d9d9de;--soft:#eef2f5;--pink:#ff0080}
+*{box-sizing:border-box}body{font:14px/1.45 Arial,Helvetica,sans-serif;margin:0;color:var(--ink);background:#f6f6f8}
+header{background:var(--brand);color:#fff;padding:10px 18px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+header b{font-size:16px}nav{display:flex;gap:4px;flex-wrap:wrap}
+nav button{background:transparent;border:0;color:#cfe0ea;padding:6px 10px;border-radius:6px;cursor:pointer;font:inherit}
+nav button[aria-current=true]{background:#fff;color:var(--brand);font-weight:700}
+main{padding:18px;max-width:1100px;margin:auto}h2{margin:0 0 12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;text-transform:uppercase;color:#666}
+input,textarea,select,button{font:inherit}input,textarea,select{border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+textarea{width:100%}button.b{background:var(--brand);color:#fff;border:0;border-radius:6px;padding:7px 12px;cursor:pointer}
+button.g{background:#fff;border:1px solid var(--line);border-radius:6px;padding:5px 9px;cursor:pointer}
+button.d{background:#fff;border:1px solid #c33;color:#c33;border-radius:6px;padding:5px 9px;cursor:pointer}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}.muted{color:#777}
+.pill{background:var(--pink);color:#fff;border-radius:99px;padding:1px 8px;font-size:12px}
+.msg{padding:6px 10px;border-radius:8px;margin:4px 0;max-width:75%;white-space:pre-wrap}
+.msg.t{background:#dbeaf3;margin-left:auto}.msg.g{background:#eee}
+.grid{display:grid;grid-template-columns:260px 1fr;gap:14px}@media(max-width:700px){.grid{grid-template-columns:1fr}}
+.th{padding:8px;border-bottom:1px solid var(--line);cursor:pointer}.th:hover,.th.on{background:var(--soft)}
+code{background:var(--soft);padding:1px 4px;border-radius:4px}
+#toast{position:fixed;bottom:14px;right:14px;background:#222;color:#fff;padding:8px 14px;border-radius:8px;display:none}
+</style></head>
+<body>
+<header><b>Partner Event 2027 · Event admin</b><nav id="nav"></nav></header>
+<main id="main"></main><div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s);
+function h(tag,attrs,...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs||{})){if(k==="on")for(const[ev,fn]of Object.entries(v))e.addEventListener(ev,fn);else if(k==="class")e.className=v;else if(v!==false&&v!=null)e.setAttribute(k,v===true?"":v)}
+ for(const c of kids.flat())if(c!=null&&c!==false)e.append(c.nodeType?c:document.createTextNode(String(c)));return e}
+function toast(t){const e=$("#toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",2500)}
+async function api(method,url,body,raw){
+  const opt={method,headers:{"X-Requested-With":"fetch"}};
+  if(body!==undefined){opt.body=raw?body:JSON.stringify(body);opt.headers["Content-Type"]=raw?"text/plain":"application/json"}
+  const r=await fetch(url,opt);let data=null;try{data=await r.json()}catch(e){}
+  if(!r.ok){const m=(data&&data.error)||r.status;toast("Error: "+m);throw new Error(m)}return data}
+const fmt=s=>s?new Date(s).toLocaleString("en-GB",{timeZone:"Europe/Zurich",dateStyle:"short",timeStyle:"short"}):"";
+const TABS=[["overview","Overview"],["guests","Guests and links"],["chat","Chat"],["questions","Questions"],["ann","Announcements"],["sel","Choices"],["content","Content"],["feedback","Feedback"],["danger","Data deletion"]];
+let tab=location.hash.slice(1)||"overview",timer=null;
+function nav(){const n=$("#nav");n.replaceChildren(...TABS.map(([k,l])=>h("button",{"aria-current":String(tab===k),on:{click:()=>{tab=k;location.hash=k;go()}}},l)))}
+async function go(){clearInterval(timer);nav();const m=$("#main");m.replaceChildren(h("p",{class:"muted"},"Loading…"));
+  try{await VIEWS[tab](m)}catch(e){m.replaceChildren(h("p",{},"Could not load: "+e.message))}}
+
+const VIEWS={
+async overview(m){const o=await api("GET","/admin/api/overview");
+  m.replaceChildren(h("h2",{},"Overview"),h("div",{class:"card"},
+   h("p",{},`Guests: ${o.guests} (${o.seen} opened the app at least once)`),
+   h("p",{},`Open chat threads with unread messages: ${o.unread}`),
+   h("p",{},`Questions: ${o.questions} · Feedback entries: ${o.feedback}`),
+   h("p",{class:"muted"},`Links are built on ${o.base_url} and expire after ${o.token_expires}. Automatic deletion after: ${o.purge_after||"not set"}.`),
+   o.purged?h("p",{},"Personal data has been deleted."):null))},
+
+async guests(m){const gs=await api("GET","/admin/api/guests");
+  const f={};const inp=(k,p)=>(f[k]=h("input",{placeholder:p,"aria-label":p}));
+  const file=h("input",{type:"file",accept:".csv,text/csv"});
+  const body=h("tbody",{},gs.map(g=>h("tr",{},h("td",{},g.name,g.internal?h("span",{class:"muted"}," (internal)"):null),h("td",{},g.company),h("td",{},g.role),h("td",{},g.listed?"yes":"no"),
+    h("td",{},g.last_seen?fmt(g.last_seen):h("span",{class:"muted"},"never")),
+    h("td",{},h("button",{class:"g",on:{click:async()=>{await navigator.clipboard.writeText(g.link);toast("Link copied")}}},"Copy link")," ",
+      h("a",{href:`/admin/qr/${g.token}.svg`,target:"_blank"},"QR")," ",
+      h("button",{class:"g",on:{click:async()=>{if(confirm("Create a new link for "+g.name+"? The old link stops working.")){await api("POST",`/admin/api/guests/${g.id}/newtoken`,{});go()}}}},"New link")," ",
+      h("button",{class:"d",on:{click:async()=>{if(confirm("Delete "+g.name+" and all their data?")){await api("DELETE","/admin/api/guests/"+g.id);go()}}}},"Delete")))));
+  m.replaceChildren(h("h2",{},`Guests and links (${gs.length})`),
+   h("div",{class:"card"},h("div",{class:"row"},h("b",{},"Import CSV"),file,h("button",{class:"b",on:{click:async()=>{
+      if(!file.files[0])return toast("Choose a file");const t=await file.files[0].text();const r=await api("POST","/admin/api/guests/import",t,true);toast(`${r.added} added, ${r.updated} updated`);go()}}},"Import")),
+    h("p",{class:"muted"},"Columns: name, company, role, email, internal (yes/no), listed (yes/no). Existing guests are matched by email. Do not include dietary data."),
+    h("div",{class:"row"},inp("name","Name"),inp("company","Company"),inp("role","Role"),inp("email","Email"),
+      h("label",{},h("input",{type:"checkbox",id:"fint"})," internal"),
+      h("button",{class:"b",on:{click:async()=>{if(!f.name.value.trim())return toast("Name required");await api("POST","/admin/api/guests",{name:f.name.value,company:f.company.value,role:f.role.value,email:f.email.value,internal:$("#fint").checked});go()}}},"Add guest")),
+    h("div",{class:"row"},h("a",{href:"/admin/guests.csv"},"Download all links as CSV (for mail merge)")," · ",h("a",{href:"/admin/badges",target:"_blank"},"Printable QR badges"))),
+   h("div",{class:"card"},h("table",{},h("thead",{},h("tr",{},["Name","Company","Role","Listed","Last seen","Actions"].map(x=>h("th",{},x)))),body)))},
+
+async chat(m){let cur=null;
+  const list=h("div",{}),box=h("div",{}),inp=h("textarea",{rows:3,maxlength:500,placeholder:"Reply"});
+  async function load(){const th=await api("GET","/admin/api/chat");if(!cur&&th.length){cur=th[0].id;open_()}list.replaceChildren(...(th.length?th:[{none:1}]).map(t=>t.none?h("p",{class:"muted"},"No messages yet."):
+    h("div",{class:"th"+(cur===t.id?" on":""),on:{click:()=>{cur=t.id;load();open_()}}},h("b",{},t.name)," ",t.unread?h("span",{class:"pill"},t.unread):null,h("div",{class:"muted"},t.company),h("div",{},(t.preview||"").slice(0,60)))))}
+  async function open_(){if(!cur)return;const ms=await api("GET","/admin/api/chat/"+cur);box.replaceChildren(...ms.map(x=>h("div",{class:"msg "+(x.from_team?"t":"g"),title:fmt(x.created)},x.text)))}
+  m.replaceChildren(h("h2",{},"Chat with guests"),h("div",{class:"grid"},h("div",{class:"card"},list),h("div",{class:"card"},box,inp,
+    h("div",{class:"row"},h("button",{class:"b",on:{click:async()=>{if(!cur)return toast("Choose a conversation");const t=inp.value.trim();if(!t)return;await api("POST","/admin/api/chat/"+cur,{text:t});inp.value="";open_();load()}}},"Send")))));
+  await load();timer=setInterval(()=>{load();open_()},8000)},
+
+async questions(m){const qs=await api("GET","/admin/api/questions");
+  m.replaceChildren(h("h2",{},"Questions to speakers"),h("p",{class:"muted"},"Guests see anonymous questions as \"Anonymous\". You see the author to moderate abuse."),
+   h("div",{class:"card"},h("table",{},h("thead",{},h("tr",{},["Session","Question","Author","Votes","Actions"].map(x=>h("th",{},x)))),
+   h("tbody",{},qs.map(q=>h("tr",{},h("td",{},q.session_id),h("td",{},q.text,q.hidden?h("span",{class:"muted"}," (hidden)"):null),h("td",{},q.name+(q.company?", "+q.company:"")+(q.anonymous?" · anonymous":"")),h("td",{},q.votes),
+     h("td",{},h("button",{class:"g",on:{click:async()=>{await api("POST",`/admin/api/questions/${q.id}/hide`,{hidden:!q.hidden});go()}}},q.hidden?"Show":"Hide")," ",
+       h("button",{class:"d",on:{click:async()=>{if(confirm("Delete this question?")){await api("DELETE","/admin/api/questions/"+q.id);go()}}}},"Delete"))))))))},
+
+async ann(m){const as=await api("GET","/admin/api/announcements");const t=h("textarea",{rows:2,maxlength:300,placeholder:"Message to all guests"});
+  m.replaceChildren(h("h2",{},"Announcements"),h("div",{class:"card"},t,h("div",{class:"row"},h("button",{class:"b",on:{click:async()=>{if(!t.value.trim())return;await api("POST","/admin/api/announcements",{text:t.value});go()}}},"Publish")),
+   h("p",{class:"muted"},"Guests see the message on their home screen within about 10 seconds. No push notification.")),
+   h("div",{class:"card"},as.length?as.map(a=>h("div",{class:"row"},h("span",{class:"muted"},fmt(a.created)),h("span",{},a.text),h("button",{class:"d",on:{click:async()=>{await api("DELETE","/admin/api/announcements/"+a.id);go()}}},"Delete"))):h("p",{class:"muted"},"None yet.")))},
+
+async sel(m){const gs=await api("GET","/admin/api/selections");
+  m.replaceChildren(h("h2",{},"Choices of guests (for room planning)"),...gs.map(g=>h("div",{class:"card"},h("b",{},g.title),h("p",{class:"muted"},`${g.chosen} guests have chosen`),
+   h("table",{},h("tbody",{},g.options.map(o=>h("tr",{},h("td",{},o.title),h("td",{},o.count),h("td",{class:"muted"},o.names.join(", ")))))))))},
+
+async content(m){const raw=await (await fetch("/admin/api/content")).text();const ta=h("textarea",{rows:28,spellcheck:"false",style:"font-family:monospace;font-size:12px"});ta.value=JSON.stringify(JSON.parse(raw),null,1);
+  m.replaceChildren(h("h2",{},"Content (agenda, menu, info, weather)"),h("div",{class:"card"},
+   h("p",{},"Editing the JSON changes the app for all guests within about 10 seconds. Times in the agenda are minutes after midnight (11:00 = 660). A backup of the previous version is kept as ",h("code",{},"content.json.bak"),"."),
+   h("p",{class:"muted"},"Weather example: ",h("code",{},'{"day":1,"rows":[{"p":"Stoos","w":"Midday","t":"-2 °C","c":"Partly cloudy","wind":"10 km/h"}]}')),
+   ta,h("div",{class:"row"},h("button",{class:"b",on:{click:async()=>{let d;try{d=JSON.parse(ta.value)}catch(e){return toast("Invalid JSON: "+e.message)}await api("PUT","/admin/api/content",JSON.stringify(d),true);toast("Saved")}}},"Save"),
+    h("button",{class:"d",on:{click:async()=>{if(confirm("Reset ALL content to the delivered default?")){await api("POST","/admin/api/content/reset",{});go()}}}},"Reset to default"))))},
+
+async feedback(m){const fs=await api("GET","/admin/api/feedback");const avg=fs.length?(fs.reduce((a,x)=>a+x.stars,0)/fs.length).toFixed(1):"-";
+  m.replaceChildren(h("h2",{},`Feedback (${fs.length}, average ${avg})`),h("p",{},h("a",{href:"/admin/feedback.csv"},"Download as CSV")),h("div",{class:"card"},h("table",{},h("tbody",{},fs.map(f=>h("tr",{},h("td",{},"★".repeat(f.stars)),h("td",{},f.text),h("td",{class:"muted"},f.name+(f.company?", "+f.company:""))))))))},
+
+async danger(m){const c=h("input",{placeholder:'Type DELETE'});
+  m.replaceChildren(h("h2",{},"Data deletion"),h("div",{class:"card"},h("p",{},"Deletes all guests, links, choices, questions, chat messages, feedback and announcements. The content (agenda etc.) stays. This cannot be undone."),
+   h("p",{class:"muted"},"Export what you need first (guest list, feedback). Do this after the event, as agreed with data protection."),
+   h("div",{class:"row"},c,h("button",{class:"d",on:{click:async()=>{await api("POST","/admin/api/purge",{confirm:c.value});toast("Deleted");go()}}},"Delete all personal data"))))}
+};
+addEventListener("hashchange",()=>{const t=location.hash.slice(1);if(t&&t!==tab&&VIEWS[t]){tab=t;go()}});
+go();
+</script></body></html>

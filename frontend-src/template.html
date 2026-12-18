@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Airlock Partner-Event App</title>
+<style>
+/* Idee: schmale Handy-Spalte (max. 440 px), Header mit Event-Badge, Inhalt scrollt, Tab-Leiste unten. Farben aus dem Airlock-Brandguide. */
+:root{
+  --bg:#F3F4F5; --card:#FFFFFF; --ink:#39373A; --mute:#6B767A; --line:#E0E2E3;
+  --brand:#0F384D; --brand2:#1F7099; --accent:#00BFBF; --link:#0055FF;
+  --berry:#FF0080; --moss:#6D941E; --soft:#E8F4F8; --warn:#FFF4CC;
+  --display:"Aktiv Grotesk","Helvetica Neue",Arial,sans-serif; --body:"Aktiv Grotesk","Helvetica Neue",Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0B1A22; --card:#12262F; --ink:#EAF0F2; --mute:#9DB0B7; --line:#23404C;
+  --brand:#0F384D; --brand2:#4BA6CF; --accent:#00BFBF; --link:#6FA0FF; --soft:#16323E; --warn:#3A3418; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#0B1A22; --card:#12262F; --ink:#EAF0F2; --mute:#9DB0B7; --line:#23404C;
+  --brand:#0F384D; --brand2:#4BA6CF; --accent:#00BFBF; --link:#6FA0FF; --soft:#16323E; --warn:#3A3418; color-scheme:dark;}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 var(--body);display:flex;justify-content:center}
+button,input,select,textarea{font:inherit;color:inherit}
+.app{width:100%;max-width:440px;height:100%;display:flex;flex-direction:column;background:var(--bg);position:relative;box-shadow:0 0 0 1px var(--line)}
+.demo{background:var(--warn);font-size:12.5px;padding:6px 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.demo b{font-weight:700}
+.demo input[type=range]{flex:1;min-width:120px;accent-color:var(--brand2)}
+.demo .daybtn{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:2px 10px;cursor:pointer;font-size:12.5px}
+.demo .daybtn[aria-pressed=true]{background:var(--brand);color:#fff;border-color:var(--brand)}
+header.top{background:var(--brand);color:#fff;display:flex;gap:12px;align-items:center;padding:10px 16px}
+header.top img{width:44px;height:44px}
+header.top h1{font-size:17px;line-height:1.2;margin:0;font-weight:700}
+header.top p{margin:0;font-size:13px;opacity:.85}
+main > *{flex-shrink:0}
+main{flex:1;overflow-y:auto;padding:14px 16px 24px;display:flex;flex-direction:column;gap:14px}
+nav.tabs{display:grid;grid-template-columns:repeat(5,1fr);background:var(--card);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+nav.tabs button{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;font-size:11.5px;color:var(--mute);cursor:pointer;border-radius:10px}
+nav.tabs button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav.tabs button[aria-current=page]{color:var(--brand2);font-weight:700}
+:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+h2{font-size:22px;line-height:1.2;margin:0;font-weight:700}
+h3{font-size:16px;margin:0;font-weight:700}
+.eyebrow{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.hero{border-radius:14px;overflow:hidden;position:relative;background:#9cc3de}
+.hero img{display:block;width:100%;height:auto}
+.hero .cap{position:absolute;left:0;right:0;bottom:0;padding:28px 14px 12px;background:linear-gradient(transparent,rgba(15,56,77,.85));color:#fff}
+.hero .cap b{font-size:20px;display:block}
+.row{display:flex;gap:12px;align-items:flex-start}
+.time{min-width:64px;font-variant-numeric:tabular-nums;font-weight:700;font-size:14px;color:var(--brand2)}
+.pill{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:600;background:var(--soft);color:var(--brand2)}
+.pill.live{background:var(--moss);color:#fff}
+.pill.warn{background:var(--warn);color:var(--ink)}
+.muted{color:var(--mute);font-size:14px}
+.tl{display:flex;flex-direction:column;gap:10px}
+.item{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--brand2);border-radius:12px;padding:10px 12px}
+.item.break{border-left-color:var(--line);background:transparent;border-style:dashed;padding:6px 12px}
+.item.now{border-left-color:var(--moss);box-shadow:0 0 0 2px color-mix(in srgb,var(--moss) 35%,transparent)}
+.item.past{opacity:.55}
+.item.meal{border-left-color:var(--berry)}
+.item h3{font-size:15.5px}
+.opt{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 10px;margin-top:8px;cursor:pointer}
+.opt[aria-pressed=true]{border-color:var(--brand2);background:var(--soft)}
+.opt .box{flex:none;width:20px;height:20px;border:2px solid var(--mute);border-radius:6px;margin-top:1px;display:grid;place-items:center;font-size:13px;line-height:1}
+.opt.radio .box{border-radius:50%}
+.opt[aria-pressed=true] .box{background:var(--brand2);border-color:var(--brand2);color:#fff}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px;gap:3px}
+.seg button{flex:1;border:0;background:none;padding:8px;border-radius:9px;cursor:pointer;font-weight:600;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--brand);color:#fff}
+.btn{border:0;background:var(--link);color:#fff;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer}
+.btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:4px}
+.tile b{font-size:15px}
+.tile .ic{width:34px;height:34px;border-radius:50%;background:var(--soft);display:grid;place-items:center;color:var(--brand2)}
+.accbody a,.card .muted a{color:var(--brand2);font-weight:600}
+.btn{display:inline-block}
+.tile svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+input[type=text],input[type=search],textarea,select{width:100%;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 12px}
+textarea{min-height:84px;resize:vertical}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute);font-weight:600}
+.q{display:flex;gap:12px;align-items:flex-start}
+.vote{flex:none;width:48px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:6px 0;cursor:pointer;display:flex;flex-direction:column;align-items:center;font-weight:700;font-size:13px}
+.vote[aria-pressed=true]{background:var(--brand2);color:#fff;border-color:var(--brand2)}
+.list{display:flex;flex-direction:column;gap:0}
+.list > .li{padding:12px 0;border-top:1px solid var(--line)}
+.list > .li:first-child{border-top:0}
+.acc{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;text-align:left;font-weight:700}
+.accbody{padding:4px 12px 12px;margin-top:-6px;background:var(--card);border:1px solid var(--line);border-top:0;border-radius:0 0 12px 12px}
+.stars{display:flex;gap:6px}
+.stars button{background:none;border:0;font-size:30px;cursor:pointer;color:var(--line);padding:0}
+.stars button[aria-pressed=true]{color:#FFB800}
+.bub{max-width:85%;background:var(--bg);border:1px solid var(--line);border-radius:12px 12px 12px 4px;padding:8px 12px}
+.bub.me{align-self:flex-end;background:var(--soft);border-radius:12px 12px 4px 12px}
+.map svg{width:100%;height:auto;display:block;border-radius:12px;border:1px solid var(--line);background:#fff}
+.nb{flex:none;width:26px;height:26px;border-radius:50%;background:#FF0080;color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px}
+.back{background:none;border:0;color:var(--link);font-weight:700;cursor:pointer;padding:0;text-align:left}
+.ann{border-left:4px solid var(--accent)}
+.avatar{flex:none;width:40px;height:40px;border-radius:50%;background:var(--brand2);color:#fff;display:grid;place-items:center;font-weight:700}
+@media (prefers-reduced-motion:no-preference){.item,.opt,.tile{transition:box-shadow .15s,background .15s}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="demo" id="demo">
+    <b>Prototype, example data</b>
+    <span>Demo time:</span>
+    <button class="daybtn" data-act="day" data-v="1" aria-pressed="true">Tue Jan 26</button>
+    <button class="daybtn" data-act="day" data-v="2" aria-pressed="false">Wed Jan 27</button>
+    <input type="range" id="clock" min="420" max="1410" step="5" value="690" aria-label="Demo time">
+    <b id="clockLabel">11:30</b>
+  </div>
+  <header class="top">
+    <img src="data:image/png;base64,{{BADGE}}" alt="Fairway to the peak">
+    <div><h1>Airlock Partner-Event 2027</h1><p>Jan 26–27 · Stoos Lodge, Stoos</p></div>
+  </header>
+  <main id="main"></main>
+  <nav class="tabs" id="tabs" aria-label="Main navigation"></nav>
+</div>
+<script>
+const FLOOR="data:image/png;base64,{{FLOOR}}";
+const HERO="data:image/jpeg;base64,{{HERO}}";
+const m=s=>{const [h,mi]=s.split(":").map(Number);return h*60+mi};
+const f=n=>String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const DAYN={1:"Tue, Jan 26",2:"Wed, Jan 27"};
+
+/* Agenda per website and detailed agenda (WIP, 11/25/2026); rooms per run sheet */
+const AG=[
+ {id:"a1",day:1,s:m("10:45"),e:m("11:00"),t:"Arrival and luggage drop-off",d:"Please arrive at the hotel by 10:45.",room:"Foyer and luggage room (basement)",type:"plain"},
+ {id:"a2",day:1,s:m("11:00"),e:m("12:15"),t:"Welcome and “Setting our course”",d:"Welcome, agenda, housekeeping and intro film. Then the Airlock strategy 2027+ with market trends, IAM and WAAP.",sp:"Thomas Kohl, Dani Estermann, Marc Bütikofer, Stefan Dietiker",room:"Panoramasaal",type:"talk"},
+ {id:"a3",day:1,s:m("12:15"),e:m("13:15"),t:"Lunch",room:"Stoos Lodge",type:"meal"},
+ {id:"a3b",day:1,s:m("13:00"),e:m("13:30"),t:"Check-in",d:"Room check-in.",room:"Reception",type:"plain"},
+ {id:"a4",day:1,s:m("13:30"),e:m("15:30"),t:"“Fairway to the Peak”: Snow minigolf",d:"Outdoor program for everyone. Meet in front of the hotel.",room:"Outdoors, Stoos",type:"plain"},
+ {id:"p0",day:1,s:m("15:30"),e:m("16:00"),t:"Break and check-in",type:"break"},
+ {id:"g1",day:1,s:m("16:00"),e:m("18:00"),t:"Inputs and Topic Tables",d:"10-minute intro, then 3 rounds of 25 minutes with 5 minutes to switch tables.",room:"Panoramasaal",type:"group",group:"topic",multi:3,hint:"Pick three of the four Topic Tables, one per round.",opts:[
+   {id:"t1",t:"Partner requirements for Airlock as a Service",sp:"Marc-André Dumont"},
+   {id:"t2",t:"Trust No Bot? Securing APIs and Services in an Agentic World",sp:"Marc Bütikofer"},
+   {id:"t3",t:"Migrating from Airlock Gateway",sp:"Stefan Dietiker"},
+   {id:"t4",t:"Central Management",sp:"Dani Estermann"}]},
+ {id:"a5",day:1,s:m("18:00"),e:m("19:00"),t:"Ride up to Fronalpstock",d:"From 18:00, by 19:00 at the latest. Change clothes beforehand if needed.",type:"plain"},
+ {id:"a6",day:1,s:m("18:30"),e:m("19:30"),t:"Apéro at Fronalpstock",room:"Fronalpstock",type:"meal"},
+ {id:"a7",day:1,s:m("19:30"),e:m("22:00"),t:"Celebrating partnerships: Dinner and MVP Partner Awards",d:"Awards for companies and individuals.",room:"Fronalpstock",type:"meal"},
+ {id:"a8a",day:1,s:m("22:15"),e:1440,tl:"from 22:15",t:"Return to the hotel",type:"plain"},
+ {id:"a8",day:1,s:m("22:30"),e:1440,tl:"from 22:30",t:"Open bar",room:"Stoos Lodge, bar",type:"plain"},
+
+ {id:"b0",day:2,s:0,e:m("09:00"),tl:"until 09:00",t:"Breakfast and check-out",room:"Stoos Lodge",type:"meal"},
+ {id:"g2",day:2,s:m("09:00"),e:m("09:45"),t:"Break-out sessions 1",d:"Two sessions in parallel.",room:"Panoramasaal (split)",type:"group",group:"bo1",multi:1,hint:"Pick one session.",opts:[
+   {id:"o1",t:"Sales training: Understanding Airlock licensing",sp:"Stephan Flammer, Reto Zwyssig"},
+   {id:"o2",t:"Tech training: Migrating from Gateway",sp:"Stefan Braun, Eric Enzler"}]},
+ {id:"p1",day:2,s:m("09:45"),e:m("10:00"),t:"Break",type:"break"},
+ {id:"g3",day:2,s:m("10:00"),e:m("10:45"),t:"Break-out sessions 2",d:"Three sessions in parallel.",room:"Panoramasaal (split) and Meeting 1",type:"group",group:"bo2",multi:1,hint:"Pick one session.",opts:[
+   {id:"o3",r:"Panoramasaal (split)",t:"Sales training: Selling Airlock Microgateway",sp:"Stefan Braun, Thomas Kohl",n:"Sales arguments for customers who already run a gateway."},
+   {id:"o4",r:"Panoramasaal (split)",t:"Tech training: Getting ready for the new IAM Loginapp Design Kit",sp:"Marc Bütikofer, Urs Zurbuchen, Noah Stalder, Eric Enzler",n:"Including timeline and to-dos for customers."},
+   {id:"o5",r:"Meeting 1",t:"E-ID and Airlock Proof",sp:"Dani Estermann, Reto Zwyssig",n:"10:00–10:30. Benefits and who it is relevant for. Partner enablement. Content to be confirmed."}]},
+ {id:"p2",day:2,s:m("10:45"),e:m("11:15"),t:"Break and room changeover",type:"break"},
+ {id:"b1",day:2,s:m("11:15"),e:m("12:00"),t:"Keynote by Dr. Julia Lampert",d:"“Anyone talking about the future today has to talk about AI.”",room:"Panoramasaal",type:"talk"},
+ {id:"b2",day:2,s:m("12:00"),e:m("13:30"),t:"Lunch",room:"Stoos Lodge",type:"meal"},
+ {id:"b3",day:2,s:m("13:30"),e:m("14:30"),t:"Reaching goals together: Partner success stories",d:"Partners share customer projects: ITZ Bund (MediaLine), CRA or Prison (Loop), Swiss Post Cybersecurity and Zühlke.",room:"Panoramasaal",type:"talk"},
+ {id:"b4",day:2,s:m("14:35"),e:m("15:00"),t:"Supporting your next project: Our Solution Engineering & Consulting portfolio",sp:"Noah Stalder",room:"Panoramasaal",type:"talk"},
+ {id:"b5",day:2,s:m("15:00"),e:m("15:15"),t:"Wrap-up and outlook",d:"What did we achieve in 2026? What comes next?",sp:"Thomas Kohl",room:"Panoramasaal",type:"talk"},
+ {id:"b6",day:2,s:m("15:15"),e:m("16:00"),tl:"from 15:15",t:"Drinks and goodbye",room:"Bar",type:"meal"},
+ {id:"b7",day:2,s:m("16:10"),e:m("17:00"),t:"Return trip",d:"Funicular from the top station at 16:10 or 16:40, bus shuttle from the valley station at 17:00.",type:"plain"},
+];
+const TALKS=[["a2","Welcome and “Setting our course”"],["g1","Inputs and Topic Tables"],["a7","Dinner and MVP Awards"],["g2","Break-out sessions 1"],["g3","Break-out sessions 2"],["b1","Keynote Dr. Julia Lampert"],["b3","Partner success stories"],["b4","Solution Engineering & Consulting"],["b5","Wrap-up and outlook"]];
+
+/* Menu: lunches per organizers (12/1/2026). Dinner, apéro and breakfast: courses:null shows "Menu follows". */
+const MENU=[
+ {day:1,meal:"Lunch",time:"12:15–13:15",place:"Stoos Lodge",courses:[["Starter","Waldorf salad with apple, walnut, celery and grapes"],["Main course","Lodge meatloaf with two kinds of carrots, mashed potatoes and pepper cream sauce"],["Vegan alternative","One-pot pasta with orecchiette, chickpeas, Brussels sprouts and bell pepper sauce"]]},
+ {day:1,meal:"Apéro",time:"18:30–19:30",place:"Fronalpstock",courses:null},
+ {day:1,meal:"Dinner",time:"from 19:30",place:"Fronalpstock",courses:null},
+ {day:2,meal:"Breakfast",time:"until 09:00",place:"Stoos Lodge",courses:null},
+ {day:2,meal:"Lunch",time:"12:00–13:30",place:"Stoos Lodge",courses:[["Starter","Broccoli bread with smoked salmon, onions and dill crème fraîche"],["Main course","Crispy chicken with cardamom basmati rice, snow peas and sweet-and-sour sauce"],["Vegan alternative","Yellow pea purée with seasonal roasted vegetables, nuts and plum balsamic cream"]]},
+ {day:2,meal:"Farewell drinks",time:"from 15:15",place:"Bar",courses:null}
+];
+/* Weather: example values only. Real forecast follows shortly before the event. */
+const WX=[
+ {day:1,rows:[{p:"Stoos",w:"Midday",t:"-2 °C",c:"Partly cloudy",wind:"10 km/h"},{p:"Fronalpstock",w:"Evening",t:"-8 °C",c:"Clear",wind:"20 km/h"}]},
+ {day:2,rows:[{p:"Stoos",w:"Morning",t:"-5 °C",c:"Light snow",wind:"15 km/h"},{p:"Stoos",w:"Afternoon",t:"-3 °C",c:"Cloudy",wind:"10 km/h"}]}
+];
+
+const S={tab:"home",day:1,min:690,mine:false,panel:null,open:null,
+  sel:{topic:new Set(["t3"]),bo1:new Set(),bo2:new Set()},
+  qs:[{id:1,sid:"a2",txt:"Will the slides on the 2027+ strategy be available after the event?",who:"Example Partner AG",v:4,mine:false},
+      {id:2,sid:"b1",txt:"How does Airlock see the use of AI in API security?",who:"Anonymous",v:7,mine:false},
+      {id:3,sid:"a2",txt:"When does “Airlock as a Service” start for partners?",who:"Example Partner AG",v:2,mine:false}],
+  ann:[{id:1,t:"Dress code is casual. Please bring shoes for the snow minigolf.",at:"Example"},
+       {id:2,t:"Guests traveling on their own should be at the hotel by 10:45.",at:"Example"}],
+  fb:{stars:0,sent:false},nq:1000,askMode:"speakers",
+  chat:[{me:false,t:"Hi Anna, this is the event team. Ask us anything about logistics, such as shuttle, rooms or schedule.",at:"Event team"}]};
+
+function groupSel(it){return S.sel[it.group]}
+function visibleOpts(it){const sel=groupSel(it);return S.mine?it.opts.filter(o=>sel.has(o.id)):it.opts}
+function dayItems(d){return AG.filter(x=>x.day===d).sort((a,b)=>a.s-b.s)}
+function status(it){if(it.s===0)return S.min<it.e?"now":"past";return S.min>=it.e?"past":(S.min>=it.s?"now":"next")}
+function until(n){const d=n-S.min;if(d<=0)return "now";if(d<60)return `in ${d} min`;const h=Math.floor(d/60),r=d%60;return `in ${h} h${r?" "+r+" min":""}`}
+function tl(it){return it.tl||(it.e>=1440?"from "+f(it.s):f(it.s)+"–"+f(it.e))}
+
+const IC={
+ home:'<path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/>',
+ cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+ now:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ chat:'<path d="M4 5h16v11H9l-5 4z"/>',
+ more:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>',
+ pin:'<path d="M12 21s7-6 7-11a7 7 0 10-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+ bus:'<rect x="4" y="4" width="16" height="13" rx="2"/><path d="M4 11h16M7 20v-3M17 20v-3"/>',
+ star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+ people:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 5a3.5 3.5 0 010 7M18 14c2.2.6 3.5 2.5 3.5 5"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',
+ admin:'<path d="M4 6h16M4 12h10M4 18h16"/>',
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
+ fork:'<path d="M7 3v8M4 3v5a3 3 0 006 0V3M7 11v10M17 3c-2 2-3 5-3 8h3v10"/>'
+};
+const ic=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
+
+function nav(){
+  const T=[["home","Home","home"],["agenda","Agenda","cal"],["now","Now","now"],["ask","Ask","chat"],["more","More","more"]];
+  document.getElementById("tabs").innerHTML=T.map(([k,l,i])=>`<button data-act="tab" data-v="${k}" ${S.tab===k?'aria-current="page"':""}>${ic(i)}<span>${l}</span></button>`).join("");
+}
+
+/* ---------- Home ---------- */
+function curNext(){
+  const items=dayItems(S.day).filter(x=>x.type!=="break");
+  const now=items.filter(x=>x.s!==0?(S.min>=x.s&&S.min<x.e):S.min<x.e);
+  const next=items.filter(x=>x.s>S.min).slice(0,1);
+  return {now,next};
+}
+function itemLine(it){
+  let extra="";
+  if(it.type==="group"){const sel=[...groupSel(it)].map(id=>it.opts.find(o=>o.id===id).t);
+    extra=sel.length?`<div class="muted">My choice: ${esc(sel.join(" · "))}</div>`:`<div><span class="pill warn">Not chosen yet</span></div>`}
+  return `<div class="row"><div class="time">${it.s?f(it.s):"until "+f(it.e)}</div><div><h3>${esc(it.t)}</h3>${it.d?`<div class="muted">${esc(it.d)}</div>`:""}${it.room?`<div class="muted">${esc(it.room)}</div>`:""}${extra}</div></div>`;
+}
+function wxCard(day,compact){
+  const w=WX.find(x=>x.day===day);
+  return `<section class="card" aria-labelledby="wxH${compact?"c":""}"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div class="eyebrow" id="wxH${compact?"c":""}">Weather · ${DAYN[day]}</div><span class="pill warn">Example data</span></div>
+  <div class="list" style="margin-top:6px">${w.rows.map(r=>`<div class="li row" style="align-items:center;justify-content:space-between"><div><b>${esc(r.p)}</b> <span class="muted">${esc(r.w)}</span><div class="muted">${esc(r.c)} · wind ${esc(r.wind)}</div></div><div style="font-size:22px;font-weight:700">${esc(r.t)}</div></div>`).join("")}</div>
+  ${compact?"":`<p class="muted" style="margin:8px 0 0">The real forecast will be added shortly before the event.</p>`}</section>`;
+}
+function viewHome(){
+  const {now,next}=curNext();
+  return `
+  <div class="hero"><img src="${HERO}" alt="Skier playing snow golf in front of a mountain panorama"><div class="cap"><b>Welcome, Anna Example</b><span>Example Partner AG</span></div></div>
+  <section class="card" aria-labelledby="nowH"><div class="eyebrow" id="nowH">Now · ${DAYN[S.day]} ${f(S.min)}</div>
+    <div style="display:flex;flex-direction:column;gap:10px;margin-top:8px">${now.length?now.map(itemLine).join(""):'<div class="muted">Nothing scheduled right now.</div>'}</div></section>
+  <section class="card" aria-labelledby="nextH"><div class="eyebrow" id="nextH">Up next${next[0]?" · "+until(next[0].s):""}</div>
+    <div style="margin-top:8px">${next[0]?itemLine(next[0]):'<div class="muted">Nothing more planned for today.</div>'}</div></section>
+  ${wxCard(S.day,true)}
+  <section aria-labelledby="annH"><div class="eyebrow" id="annH" style="margin-bottom:8px">Messages from the event team</div>
+    <div style="display:flex;flex-direction:column;gap:8px">${S.ann.map(a=>`<div class="card ann"><div>${esc(a.t)}</div><div class="muted">${esc(a.at)}</div></div>`).join("")}</div></section>
+  <div class="tiles">
+    <button class="tile" data-act="go" data-v="more:info"><span class="ic">${ic("bus")}</span><b>Travel and logistics</b><span class="muted">Shuttle, funicular</span></button>
+    <button class="tile" data-act="go" data-v="more:locations"><span class="ic">${ic("pin")}</span><b>Locations and maps</b><span class="muted">Open in Google Maps</span></button>
+    <button class="tile" data-act="go" data-v="agenda"><span class="ic">${ic("cal")}</span><b>My agenda</b><span class="muted">Choose Topic Tables and break-outs</span></button>
+    <button class="tile" data-act="go" data-v="more:menu"><span class="ic">${ic("fork")}</span><b>Menu</b><span class="muted">Lunch, apéro, dinner</span></button>
+    <button class="tile" data-act="go" data-v="more:weather"><span class="ic">${ic("sun")}</span><b>Weather</b><span class="muted">Stoos and Fronalpstock</span></button>
+    <button class="tile" data-act="go" data-v="ask"><span class="ic">${ic("chat")}</span><b>Questions and chat</b><span class="muted">Speakers and event team</span></button>
+    <button class="tile" data-act="go" data-v="more:feedback"><span class="ic">${ic("star")}</span><b>Feedback</b><span class="muted">How was the event?</span></button>
+  </div>`;
+}
+
+/* ---------- Agenda ---------- */
+function viewAgenda(){
+  const its=dayItems(S.day);
+  const body=its.map(it=>{
+    const st=status(it);
+    const cls=["item",it.type==="break"?"break":"",it.type==="meal"?"meal":"",st==="now"?"now":"",st==="past"?"past":""].join(" ");
+    if(it.type==="break")return `<div class="${cls}"><span class="muted"><b>${tl(it)}</b> · ${esc(it.t)}</span></div>`;
+    let inner=`<div class="row"><div class="time">${tl(it)}</div><div style="flex:1"><h3>${esc(it.t)} ${st==="now"?'<span class="pill live">live</span>':""}</h3>${it.d?`<div class="muted">${esc(it.d)}</div>`:""}${it.sp?`<div class="muted">With ${esc(it.sp)}</div>`:""}${it.room?`<div class="muted">${esc(it.room)}</div>`:""}</div></div>`;
+    if(it.type==="group"){
+      const sel=groupSel(it),radio=it.multi===1;
+      const hint=it.hint||(radio?"Pick one session.":"Pick your topics.");
+      const vo=visibleOpts(it);
+      inner+=`<div class="muted" style="margin-top:6px">${hint}</div>`+(vo.length?vo.map(o=>`<button class="opt ${radio?"radio":""}" data-act="opt" data-g="${it.group}" data-o="${o.id}" aria-pressed="${sel.has(o.id)}"><span class="box">${sel.has(o.id)?"✓":""}</span><span>${esc(o.t)}${o.sp?`<span class="muted" style="display:block">${esc(o.sp)}</span>`:""}${o.r?`<span class="muted" style="display:block">${esc(o.r)}</span>`:""}${o.n?`<span class="muted" style="display:block">${esc(o.n)}</span>`:""}</span></button>`).join(""):`<div class="pill warn" style="margin-top:8px">Nothing chosen yet</div>`);
+    }
+    return `<div class="${cls}">${inner}</div>`;
+  }).join("");
+  return `
+  <h2>Agenda</h2>
+  <div class="seg" role="group" aria-label="Day"><button data-act="day" data-v="1" aria-pressed="${S.day===1}">Tue, Jan 26</button><button data-act="day" data-v="2" aria-pressed="${S.day===2}">Wed, Jan 27</button></div>
+  <div class="seg" role="group" aria-label="View"><button data-act="mine" data-v="0" aria-pressed="${!S.mine}">Full program</button><button data-act="mine" data-v="1" aria-pressed="${S.mine}">My agenda</button></div>
+  <div class="tl">${body}</div>`;
+}
+
+/* ---------- Now ---------- */
+function viewNow(){
+  const {now}=curNext();
+  const nextTwo=dayItems(S.day).filter(x=>x.type!=="break"&&x.s>S.min).slice(0,3);
+  return `<h2>What's on now?</h2>
+  <p class="muted" style="margin:0">${DAYN[S.day]}, ${f(S.min)} (demo time)</p>
+  <section class="card"><span class="pill live">Happening now</span><div style="display:flex;flex-direction:column;gap:12px;margin-top:10px">${now.length?now.map(itemLine).join(""):'<div class="muted">Nothing scheduled right now. A good time to network.</div>'}</div></section>
+  <section><div class="eyebrow" style="margin-bottom:8px">Coming up</div><div class="tl">${nextTwo.length?nextTwo.map((it,i)=>`<div class="item"><div class="muted" style="margin-bottom:4px">${i===0?"Next, ":""}${until(it.s)}</div>${itemLine(it)}</div>`).join(""):'<div class="muted">Nothing more planned.</div>'}</div></section>`;
+}
+
+/* ---------- Ask ---------- */
+function viewChat(){
+  return `<h2>Chat with the event team</h2>
+  <div class="card" style="display:flex;flex-direction:column;gap:8px" id="chatbox">${S.chat.map(c=>`<div class="bub ${c.me?"me":""}"><div>${esc(c.t)}</div><div class="muted" style="font-size:12px">${esc(c.at)}</div></div>`).join("")}</div>
+  <form id="cform" style="display:flex;gap:8px"><input type="text" id="ctxt" placeholder="Message to the event team" maxlength="280" aria-label="Message" required><button class="btn" type="submit">Send</button></form>
+  <p class="muted" style="margin:0">Prototype: the event team's reply is an example.</p>`;
+}
+function viewAsk(){
+  if(S.askMode==="chat")return askSeg()+viewChat();
+  return askSeg()+viewSpeakers();
+}
+function askSeg(){return `<div class="seg" role="group" aria-label="Type of question"><button data-act="amode" data-v="speakers" aria-pressed="${S.askMode==="speakers"}">To speakers</button><button data-act="amode" data-v="chat" aria-pressed="${S.askMode==="chat"}">Event team chat</button></div>`}
+function viewSpeakers(){
+  const sid=S.askSid||"a2";
+  const list=S.qs.filter(q=>q.sid===sid).sort((a,b)=>b.v-a.v);
+  return `<h2>Questions for the speakers</h2>
+  <label class="f" for="sess">Session<select id="sess" data-act="sess">${TALKS.map(([id,t])=>`<option value="${id}" ${id===sid?"selected":""}>${esc(t)}</option>`).join("")}</select></label>
+  <form class="card" id="qform" style="display:flex;flex-direction:column;gap:10px">
+    <label class="f" for="qtxt">Your question<textarea id="qtxt" required maxlength="280" placeholder="Type your question"></textarea></label>
+    <label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" id="qanon"> Ask anonymously</label>
+    <button class="btn" type="submit">Send question</button>
+  </form>
+  <section><div class="eyebrow" style="margin-bottom:8px">${list.length} ${list.length===1?"question":"questions"}, sorted by votes</div>
+  <div class="tl">${list.length?list.map(q=>`<div class="card q"><button class="vote" data-act="vote" data-q="${q.id}" aria-pressed="${q.mine}" aria-label="Upvote"><span>▲</span>${q.v+(q.mine?1:0)}</button><div><div>${esc(q.txt)}</div><div class="muted">${esc(q.who)}</div></div></div>`).join(""):'<div class="muted">No questions for this session yet.</div>'}</div></section>`;
+}
+
+/* ---------- Maps ---------- */
+const gm=q=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q);
+const LOC=[
+ {k:"Stoos Lodge",q:"Stoos Lodge, Stoosplatz 3, 6433 Stoos",d:"Event hotel. Stoosplatz 3, 6433 Stoos."},
+ {k:"Zurich main station (Hauptbahnhof)",q:"Zürich Hauptbahnhof",d:"Departure of the bus shuttle at the bus terminal. The exact meeting point will follow."},
+ {k:"Schwyz valley station",q:"Stoosbahn Talstation Schwyz",d:"Valley station of the funicular to Stoos."},
+ {k:"Stoos top station",q:"Stoosbahn Bergstation Stoos",d:"Top station of the funicular in Stoos."},
+ {k:"Stoos Bergbahnen",q:"Stoos Bergbahnen, Stoos",d:"Cable cars and lifts in Stoos."},
+ {k:"Fronalpstock",q:"Fronalpstock, Stoos",d:"Apéro and dinner on Tuesday."}
+];
+const LINKRE=/Zurich main station \(Hauptbahnhof\)|Zurich main station|Schwyz valley station|valley station|top station|Fronalpstock|Stoos Lodge/g;
+const LINKQ={"Zurich main station (Hauptbahnhof)":LOC[1].q,"Zurich main station":LOC[1].q,"Schwyz valley station":LOC[2].q,"valley station":LOC[2].q,"top station":LOC[3].q,"Fronalpstock":LOC[5].q,"Stoos Lodge":LOC[0].q};
+const linkify=h=>h.replace(LINKRE,m=>`<a href="${gm(LINKQ[m])}" target="_blank" rel="noopener">${m}</a>`);
+function viewLocations(){
+  return `<button class="back" data-act="panel" data-v="">‹ Back</button><h2>Locations and maps</h2><p class="muted" style="margin:0">Each link opens the place in Google Maps.</p><div class="tl">${LOC.map(l=>`<div class="card"><h3>${esc(l.k)}</h3><div class="muted">${esc(l.d)}</div><a class="btn" style="display:inline-block;margin-top:10px;text-decoration:none;text-align:center" href="${gm(l.q)}" target="_blank" rel="noopener">Open in Google Maps</a></div>`).join("")}</div>`;
+}
+
+/* ---------- More ---------- */
+const PEOPLE=[["Anna Example","Example Partner AG","Partner · Sales"],["Marco Sample","Sample IT GmbH","Partner · Engineering"],["Lea Probst","Probst Security","Partner · Engineering"],["Jonas Demo","Demo Systems AG","Partner · Sales"],["Sara Test","Airlock","Airlock · Partner management"],["Tim Example","Airlock","Airlock · Solution Engineering"]];
+const INFO=[
+ ["Getting there","Stoos Lodge, Stoosplatz 3, 6433 Stoos, Switzerland. Bus shuttle from Zurich main station (Hauptbahnhof), at the bus terminal, on Tuesday at 08:00 (meet at 07:30). The exact meeting point on the map will follow. Arrival at the Schwyz valley station around 09:30, then the funicular up to Stoos. If you travel on your own, be at the hotel by 10:45. The program starts at 11:00."],
+ ["Check-in and luggage","Drop off your luggage on arrival in the basement of Stoos Lodge. Check-in is from 13:00 to 13:30. Check-out on Wednesday is by 09:00. Your luggage can stay in the luggage room until you leave."],
+ ["Snow minigolf","Tuesday 13:30–15:30, meet in front of the hotel. Please bring shoes and clothing for the outdoors. Dress code: casual."],
+ ["Apéro and dinner","On Tuesday, ride up to Fronalpstock from 18:00, by 19:00 at the latest. Change clothes beforehand if needed. Apéro is from 18:30 to 19:30, followed by dinner and the MVP Partner Awards. The return to the hotel starts at 22:15, and the bar opens at 22:30."],
+ ["Return trip","Wednesday: funicular from the top station at 16:10 and 16:40. Bus shuttle from the valley station at 17:00, arriving at Zurich main station (bus terminal) around 18:30."],
+ ["Photo and video","Photos and videos will be taken during the event. [Privacy notice to be confirmed]"],
+ ["Event team contact","Event team: Gernot Bekk-Huber, 078 955 35 60, and Michaela Zellnig, 076 306 97 01. Stoos taxi: 041 818 08 88."]
+];
+function viewMenu(){
+  const back=`<button class="back" data-act="panel" data-v="">‹ Back</button>`;
+  const blocks=[1,2].map(d=>`<div class="eyebrow" style="margin:6px 0 8px">${DAYN[d]}</div><div class="tl">${MENU.filter(x=>x.day===d).map(x=>`<div class="card"><div class="row" style="justify-content:space-between"><h3>${esc(x.meal)}</h3><span class="muted">${esc(x.time)}</span></div><div class="muted">${linkify(esc(x.place))}</div>${x.courses?`<ul style="margin:8px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:6px">${x.courses.map(c=>`<li><b>${esc(c[0])}:</b> ${esc(c[1])}</li>`).join("")}</ul>`:`<div style="margin-top:8px"><span class="pill warn">Menu follows</span></div>`}</div>`).join("")}</div>`).join("");
+  return back+`<h2>Menu</h2><p class="muted" style="margin:0">You shared your dietary preferences and allergies at registration. To change them, please contact the event team.</p>`+blocks;
+}
+function viewWeather(){
+  const back=`<button class="back" data-act="panel" data-v="">‹ Back</button>`;
+  return back+`<h2>Weather</h2>`+wxCard(1,false)+wxCard(2,false);
+}
+const ROOMS=[
+ {n:1,x:978,y:268,w:211,h:367,name:"Panoramasaal",use:"Plenary sessions, Topic Tables and break-outs. Split into two halves for the break-outs."},
+ {n:2,x:625,y:268,w:135,h:127,name:"Meeting 1",use:"Break-out session “E-ID and Airlock Proof” on Wednesday."},
+ {n:3,x:353,y:429,w:106,h:54,bx:406,by:512,name:"Luggage room 1",use:"Luggage drop-off and pick-up."}
+];
+function viewFloor(){
+  const hl=ROOMS.map(r=>`<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" fill="#000"/>`).join("");
+  const ol=ROOMS.map(r=>`<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" fill="none" stroke="#FF0080" stroke-width="5" rx="4"/><circle cx="${r.bx||r.x+4}" cy="${r.by||r.y+4}" r="19" fill="#FF0080"/><text x="${r.bx||r.x+4}" y="${(r.by||r.y+4)+7}" text-anchor="middle" font-size="22" font-weight="700" fill="#fff" font-family="Arial,sans-serif">${r.n}</text>`).join("");
+  return `<h2>Hotel floor plan</h2><p class="muted" style="margin:0">Stoos Lodge, level -1 (1st basement). The entrance to this level is at the top of the plan.</p>
+  <div class="map"><svg viewBox="100 110 1130 680" role="img" aria-label="Floor plan of level -1 with Panoramasaal, Meeting 1 and luggage room 1 highlighted"><defs><mask id="dim"><rect x="0" y="0" width="1323" height="935" fill="#fff"/>${hl}</mask></defs><image href="${FLOOR}" x="100" y="110" width="1130" height="680"/><rect x="100" y="110" width="1130" height="680" fill="#fff" opacity=".62" mask="url(#dim)"/>${ol}</svg></div>
+  <div class="card list" style="margin-top:2px">${ROOMS.map(r=>`<div class="li row" style="align-items:center"><span class="nb">${r.n}</span><div><b>${esc(r.name)}</b><div class="muted">${esc(r.use)}</div></div></div>`).join("")}</div>
+  <p class="muted" style="margin:0">Highlighted rooms are used for the event. Guest rooms are on floors 1 to 3.</p>`;
+}
+function viewMore(){
+  const p=S.panel;
+  if(!p)return `<h2>More</h2><div class="tl">${[["info","Practical info","info"],["locations","Locations and maps","pin"],["menu","Menu","fork"],["weather","Weather","sun"],["people","Participant directory","people"],["awards","MVP Partner Awards","star"],["floor","Hotel floor plan","pin"],["feedback","Feedback","star"],["admin","Event team (preview)","admin"]].map(([k,l,i])=>`<button class="acc" data-act="panel" data-v="${k}"><span style="display:flex;gap:10px;align-items:center"><span class="ic" style="width:34px;height:34px;border-radius:50%;background:var(--soft);display:grid;place-items:center;color:var(--brand2)"><span style="width:18px;height:18px;display:block">${ic(i)}</span></span>${l}</span><span aria-hidden="true">›</span></button>`).join("")}</div>`;
+  const back=`<button class="back" data-act="panel" data-v="">‹ Back</button>`;
+  if(p==="locations")return viewLocations();
+  if(p==="menu")return viewMenu();
+  if(p==="weather")return viewWeather();
+  if(p==="info")return back+`<h2>Practical info</h2><div class="tl">${INFO.map(([t,b],i)=>`<div><button class="acc" data-act="open" data-v="${i}" aria-expanded="${S.open===i}"><span>${t}</span><span aria-hidden="true">${S.open===i?"–":"+"}</span></button>${S.open===i?`<div class="accbody">${linkify(esc(b))}</div>`:""}</div>`).join("")}</div>`;
+  if(p==="people"){const q=(S.pq||"").toLowerCase();const l=PEOPLE.filter(x=>x.join(" ").toLowerCase().includes(q));
+    return back+`<h2>Participant directory</h2><p class="muted" style="margin:0">Only people who agreed to be listed. Example data.</p><input type="search" id="pq" placeholder="Search by name or company" value="${esc(S.pq||"")}" data-act="pq" aria-label="Search"><div class="card list">${l.map(x=>`<div class="li row" style="align-items:center"><div class="avatar">${x[0][0]}</div><div><b>${esc(x[0])}</b><div class="muted">${esc(x[1])} · ${esc(x[2])}</div></div></div>`).join("")||'<div class="muted">No results.</div>'}</div>`}
+  if(p==="floor")return back+viewFloor();
+  if(p==="awards")return back+`<h2>MVP Partner Awards</h2><div class="card"><p style="margin:0">The awards ceremony takes place on Tuesday, January 26, during dinner at Fronalpstock. The winners will appear here after the ceremony.</p></div>`;
+  if(p==="feedback")return back+`<h2>Feedback</h2>`+(S.fb.sent?`<div class="card"><b>Thank you.</b> We received your feedback. (Prototype: nothing is saved)</div>`:`<form class="card" id="fbform" style="display:flex;flex-direction:column;gap:12px"><div><div class="muted" style="margin-bottom:6px">How satisfied were you with the event?</div><div class="stars" role="group" aria-label="Rating">${[1,2,3,4,5].map(n=>`<button type="button" data-act="star" data-v="${n}" aria-pressed="${S.fb.stars>=n}" aria-label="${n} stars">★</button>`).join("")}</div></div><label class="f" for="fbt">What should we do differently in 2028?<textarea id="fbt">${esc(S.fb.txt||"")}</textarea></label><button class="btn" type="submit">Send feedback</button></form>`);
+  if(p==="admin")return back+`<h2>Event team (preview)</h2><p class="muted" style="margin:0">This is how the team could send messages. They appear on the home screen right away.</p><form class="card" id="aform" style="display:flex;flex-direction:column;gap:10px"><label class="f" for="atxt">Message to all guests<textarea id="atxt" required maxlength="200" placeholder="e.g. The return shuttle leaves 10 minutes early"></textarea></label><button class="btn" type="submit">Send to everyone</button></form><div class="card"><b>More features in the admin area</b><ul class="muted" style="margin:6px 0 0;padding-left:18px"><li>Edit agenda and rooms</li><li>Import the participant list</li><li>Moderate questions</li><li>Answer chat messages</li><li>Update menu and weather</li><li>View survey results</li></ul></div>`;
+}
+
+function render(){
+  document.getElementById("clockLabel").textContent=f(S.min);
+  document.getElementById("clock").value=S.min;
+  document.querySelectorAll("#demo .daybtn").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.v===S.day)));
+  const V={home:viewHome,agenda:viewAgenda,now:viewNow,ask:viewAsk,more:viewMore};
+  document.getElementById("main").innerHTML=V[S.tab]();
+  nav();
+}
+function toTop(){document.getElementById("main").scrollTop=0}
+
+document.addEventListener("click",e=>{
+  const t=e.target.closest("[data-act]");if(!t)return;
+  const a=t.dataset.act,v=t.dataset.v;
+  if(a==="tab"){S.tab=v;S.panel=null;render();toTop()}
+  else if(a==="go"){const [tab,pan]=v.split(":");S.tab=tab;S.panel=pan||null;render();toTop()}
+  else if(a==="day"){S.day=+v;render()}
+  else if(a==="mine"){S.mine=v==="1";render()}
+  else if(a==="opt"){const it=AG.find(x=>x.group===t.dataset.g),sel=S.sel[it.group],o=t.dataset.o;
+    if(sel.has(o))sel.delete(o);else{if(it.multi===1)sel.clear();if(sel.size<it.multi)sel.add(o)}render()}
+  else if(a==="vote"){const q=S.qs.find(x=>x.id===+t.dataset.q);q.mine=!q.mine;render()}
+  else if(a==="panel"){S.panel=v||null;S.open=null;render();toTop()}
+  else if(a==="open"){S.open=S.open===+v?null:+v;render()}
+  else if(a==="amode"){S.askMode=v;render();if(v==="chat")document.getElementById("main").scrollTop=document.getElementById("main").scrollHeight}
+  else if(a==="star"){const el=document.getElementById("fbt");if(el)S.fb.txt=el.value;S.fb.stars=+v;render()}
+});
+document.addEventListener("input",e=>{
+  if(e.target.id==="clock"){S.min=+e.target.value;render()}
+  if(e.target.id==="pq"){S.pq=e.target.value;const pos=e.target.selectionStart;render();const i=document.getElementById("pq");i.focus();i.setSelectionRange(pos,pos)}
+});
+document.addEventListener("change",e=>{if(e.target.id==="sess"){S.askSid=e.target.value;render()}});
+document.addEventListener("submit",e=>{
+  e.preventDefault();
+  if(e.target.id==="qform"){const txt=document.getElementById("qtxt").value.trim();if(!txt)return;
+    S.qs.push({id:++S.nq,sid:S.askSid||"a2",txt,who:document.getElementById("qanon").checked?"Anonymous":"Anna Example",v:0,mine:false});render()}
+  if(e.target.id==="aform"){const txt=document.getElementById("atxt").value.trim();if(!txt)return;
+    S.ann.unshift({id:++S.nq,t:txt,at:`Event team, ${S.day===1?"Tue":"Wed"} ${f(S.min)}`});S.panel=null;S.tab="home";render();toTop()}
+  if(e.target.id==="cform"){const txt=document.getElementById("ctxt").value.trim();if(!txt)return;
+    S.chat.push({me:true,t:txt,at:"Anna Example"});render();const mn=document.getElementById("main");mn.scrollTop=mn.scrollHeight;
+    setTimeout(()=>{S.chat.push({me:false,t:"Thanks for your message. We will reply here.",at:"Event team (example reply)"});if(S.tab==="ask"&&S.askMode==="chat"){render();mn.scrollTop=mn.scrollHeight}},900)}
+  if(e.target.id==="fbform"){S.fb.sent=true;render()}
+});
+render();
+
+</script>
+</body>
+</html>

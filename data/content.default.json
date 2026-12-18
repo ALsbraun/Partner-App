@@ -1,0 +1,439 @@
+{
+ "agenda": [
+  {
+   "id": "a1",
+   "day": 1,
+   "s": 645,
+   "e": 660,
+   "t": "Arrival and luggage drop-off",
+   "d": "Please arrive at the hotel by 10:45.",
+   "room": "Foyer and luggage room (basement)",
+   "type": "plain"
+  },
+  {
+   "id": "a2",
+   "day": 1,
+   "s": 660,
+   "e": 735,
+   "t": "Welcome and “Setting our course”",
+   "d": "Welcome, agenda, housekeeping and intro film. Then the Airlock strategy 2027+ with market trends, IAM and WAAP.",
+   "sp": "Thomas Kohl, Dani Estermann, Marc Bütikofer, Stefan Dietiker",
+   "room": "Panoramasaal",
+   "type": "talk"
+  },
+  {
+   "id": "a3",
+   "day": 1,
+   "s": 735,
+   "e": 795,
+   "t": "Lunch",
+   "room": "Stoos Lodge",
+   "type": "meal"
+  },
+  {
+   "id": "a3b",
+   "day": 1,
+   "s": 780,
+   "e": 810,
+   "t": "Check-in",
+   "d": "Room check-in.",
+   "room": "Reception",
+   "type": "plain"
+  },
+  {
+   "id": "a4",
+   "day": 1,
+   "s": 810,
+   "e": 930,
+   "t": "“Fairway to the Peak”: Snow minigolf",
+   "d": "Outdoor program for everyone. Meet in front of the hotel.",
+   "room": "Outdoors, Stoos",
+   "type": "plain"
+  },
+  {
+   "id": "p0",
+   "day": 1,
+   "s": 930,
+   "e": 960,
+   "t": "Break and check-in",
+   "type": "break"
+  },
+  {
+   "id": "g1",
+   "day": 1,
+   "s": 960,
+   "e": 1080,
+   "t": "Inputs and Topic Tables",
+   "d": "10-minute intro, then 3 rounds of 25 minutes with 5 minutes to switch tables.",
+   "room": "Panoramasaal",
+   "type": "group",
+   "group": "topic",
+   "multi": 3,
+   "hint": "Pick three of the four Topic Tables, one per round.",
+   "opts": [
+    {
+     "id": "t1",
+     "t": "Partner requirements for Airlock as a Service",
+     "sp": "Marc-André Dumont"
+    },
+    {
+     "id": "t2",
+     "t": "Trust No Bot? Securing APIs and Services in an Agentic World",
+     "sp": "Marc Bütikofer"
+    },
+    {
+     "id": "t3",
+     "t": "Migrating from Airlock Gateway",
+     "sp": "Stefan Dietiker"
+    },
+    {
+     "id": "t4",
+     "t": "Central Management",
+     "sp": "Dani Estermann"
+    }
+   ]
+  },
+  {
+   "id": "a5",
+   "day": 1,
+   "s": 1080,
+   "e": 1140,
+   "t": "Ride up to Fronalpstock",
+   "d": "From 18:00, by 19:00 at the latest. Change clothes beforehand if needed.",
+   "type": "plain"
+  },
+  {
+   "id": "a6",
+   "day": 1,
+   "s": 1110,
+   "e": 1170,
+   "t": "Apéro at Fronalpstock",
+   "room": "Fronalpstock",
+   "type": "meal"
+  },
+  {
+   "id": "a7",
+   "day": 1,
+   "s": 1170,
+   "e": 1320,
+   "t": "Celebrating partnerships: Dinner and MVP Partner Awards",
+   "d": "Awards for companies and individuals.",
+   "room": "Fronalpstock",
+   "type": "meal"
+  },
+  {
+   "id": "a8a",
+   "day": 1,
+   "s": 1335,
+   "e": 1440,
+   "tl": "from 22:15",
+   "t": "Return to the hotel",
+   "type": "plain"
+  },
+  {
+   "id": "a8",
+   "day": 1,
+   "s": 1350,
+   "e": 1440,
+   "tl": "from 22:30",
+   "t": "Open bar",
+   "room": "Stoos Lodge, bar",
+   "type": "plain"
+  },
+  {
+   "id": "b0",
+   "day": 2,
+   "s": 0,
+   "e": 540,
+   "tl": "until 09:00",
+   "t": "Breakfast and check-out",
+   "room": "Stoos Lodge",
+   "type": "meal"
+  },
+  {
+   "id": "g2",
+   "day": 2,
+   "s": 540,
+   "e": 585,
+   "t": "Break-out sessions 1",
+   "d": "Two sessions in parallel.",
+   "room": "Panoramasaal (split)",
+   "type": "group",
+   "group": "bo1",
+   "multi": 1,
+   "hint": "Pick one session.",
+   "opts": [
+    {
+     "id": "o1",
+     "t": "Sales training: Understanding Airlock licensing",
+     "sp": "Stephan Flammer, Reto Zwyssig"
+    },
+    {
+     "id": "o2",
+     "t": "Tech training: Migrating from Gateway",
+     "sp": "Stefan Braun, Eric Enzler"
+    }
+   ]
+  },
+  {
+   "id": "p1",
+   "day": 2,
+   "s": 585,
+   "e": 600,
+   "t": "Break",
+   "type": "break"
+  },
+  {
+   "id": "g3",
+   "day": 2,
+   "s": 600,
+   "e": 645,
+   "t": "Break-out sessions 2",
+   "d": "Three sessions in parallel.",
+   "room": "Panoramasaal (split) and Meeting 1",
+   "type": "group",
+   "group": "bo2",
+   "multi": 1,
+   "hint": "Pick one session.",
+   "opts": [
+    {
+     "id": "o3",
+     "r": "Panoramasaal (split)",
+     "t": "Sales training: Selling Airlock Microgateway",
+     "sp": "Stefan Braun, Thomas Kohl",
+     "n": "Sales arguments for customers who already run a gateway."
+    },
+    {
+     "id": "o4",
+     "r": "Panoramasaal (split)",
+     "t": "Tech training: Getting ready for the new IAM Loginapp Design Kit",
+     "sp": "Marc Bütikofer, Urs Zurbuchen, Noah Stalder, Eric Enzler",
+     "n": "Including timeline and to-dos for customers."
+    },
+    {
+     "id": "o5",
+     "r": "Meeting 1",
+     "t": "E-ID and Airlock Proof",
+     "sp": "Dani Estermann, Reto Zwyssig",
+     "n": "10:00–10:30. Benefits and who it is relevant for. Partner enablement. Content to be confirmed."
+    }
+   ]
+  },
+  {
+   "id": "p2",
+   "day": 2,
+   "s": 645,
+   "e": 675,
+   "t": "Break and room changeover",
+   "type": "break"
+  },
+  {
+   "id": "b1",
+   "day": 2,
+   "s": 675,
+   "e": 720,
+   "t": "Keynote by Dr. Julia Lampert",
+   "d": "“Anyone talking about the future today has to talk about AI.”",
+   "room": "Panoramasaal",
+   "type": "talk"
+  },
+  {
+   "id": "b2",
+   "day": 2,
+   "s": 720,
+   "e": 810,
+   "t": "Lunch",
+   "room": "Stoos Lodge",
+   "type": "meal"
+  },
+  {
+   "id": "b3",
+   "day": 2,
+   "s": 810,
+   "e": 870,
+   "t": "Reaching goals together: Partner success stories",
+   "d": "Partners share customer projects: ITZ Bund (MediaLine), CRA or Prison (Loop), Swiss Post Cybersecurity and Zühlke.",
+   "room": "Panoramasaal",
+   "type": "talk"
+  },
+  {
+   "id": "b4",
+   "day": 2,
+   "s": 875,
+   "e": 900,
+   "t": "Supporting your next project: Our Solution Engineering & Consulting portfolio",
+   "sp": "Noah Stalder",
+   "room": "Panoramasaal",
+   "type": "talk"
+  },
+  {
+   "id": "b5",
+   "day": 2,
+   "s": 900,
+   "e": 915,
+   "t": "Wrap-up and outlook",
+   "d": "What did we achieve in 2026? What comes next?",
+   "sp": "Thomas Kohl",
+   "room": "Panoramasaal",
+   "type": "talk"
+  },
+  {
+   "id": "b6",
+   "day": 2,
+   "s": 915,
+   "e": 960,
+   "tl": "from 15:15",
+   "t": "Drinks and goodbye",
+   "room": "Bar",
+   "type": "meal"
+  },
+  {
+   "id": "b7",
+   "day": 2,
+   "s": 970,
+   "e": 1020,
+   "t": "Return trip",
+   "d": "Funicular from the top station at 16:10 or 16:40, bus shuttle from the valley station at 17:00.",
+   "type": "plain"
+  }
+ ],
+ "talks": [
+  [
+   "a2",
+   "Welcome and “Setting our course”"
+  ],
+  [
+   "g1",
+   "Inputs and Topic Tables"
+  ],
+  [
+   "a7",
+   "Dinner and MVP Awards"
+  ],
+  [
+   "g2",
+   "Break-out sessions 1"
+  ],
+  [
+   "g3",
+   "Break-out sessions 2"
+  ],
+  [
+   "b1",
+   "Keynote Dr. Julia Lampert"
+  ],
+  [
+   "b3",
+   "Partner success stories"
+  ],
+  [
+   "b4",
+   "Solution Engineering & Consulting"
+  ],
+  [
+   "b5",
+   "Wrap-up and outlook"
+  ]
+ ],
+ "menu": [
+  {
+   "day": 1,
+   "meal": "Lunch",
+   "time": "12:15–13:15",
+   "place": "Stoos Lodge",
+   "courses": [
+    [
+     "Starter",
+     "Waldorf salad with apple, walnut, celery and grapes"
+    ],
+    [
+     "Main course",
+     "Lodge meatloaf with two kinds of carrots, mashed potatoes and pepper cream sauce"
+    ],
+    [
+     "Vegan alternative",
+     "One-pot pasta with orecchiette, chickpeas, Brussels sprouts and bell pepper sauce"
+    ]
+   ]
+  },
+  {
+   "day": 1,
+   "meal": "Apéro",
+   "time": "18:30–19:30",
+   "place": "Fronalpstock",
+   "courses": null
+  },
+  {
+   "day": 1,
+   "meal": "Dinner",
+   "time": "from 19:30",
+   "place": "Fronalpstock",
+   "courses": null
+  },
+  {
+   "day": 2,
+   "meal": "Breakfast",
+   "time": "until 09:00",
+   "place": "Stoos Lodge",
+   "courses": null
+  },
+  {
+   "day": 2,
+   "meal": "Lunch",
+   "time": "12:00–13:30",
+   "place": "Stoos Lodge",
+   "courses": [
+    [
+     "Starter",
+     "Broccoli bread with smoked salmon, onions and dill crème fraîche"
+    ],
+    [
+     "Main course",
+     "Crispy chicken with cardamom basmati rice, snow peas and sweet-and-sour sauce"
+    ],
+    [
+     "Vegan alternative",
+     "Yellow pea purée with seasonal roasted vegetables, nuts and plum balsamic cream"
+    ]
+   ]
+  },
+  {
+   "day": 2,
+   "meal": "Farewell drinks",
+   "time": "from 15:15",
+   "place": "Bar",
+   "courses": null
+  }
+ ],
+ "info": [
+  [
+   "Getting there",
+   "Stoos Lodge, Stoosplatz 3, 6433 Stoos, Switzerland. Bus shuttle from Zurich main station (Hauptbahnhof), at the bus terminal, on Tuesday at 08:00 (meet at 07:30). The exact meeting point on the map will follow. Arrival at the Schwyz valley station around 09:30, then the funicular up to Stoos. If you travel on your own, be at the hotel by 10:45. The program starts at 11:00."
+  ],
+  [
+   "Check-in and luggage",
+   "Drop off your luggage on arrival in the basement of Stoos Lodge. Check-in is from 13:00 to 13:30. Check-out on Wednesday is by 09:00. Your luggage can stay in the luggage room until you leave."
+  ],
+  [
+   "Snow minigolf",
+   "Tuesday 13:30–15:30, meet in front of the hotel. Please bring shoes and clothing for the outdoors. Dress code: casual."
+  ],
+  [
+   "Apéro and dinner",
+   "On Tuesday, ride up to Fronalpstock from 18:00, by 19:00 at the latest. Change clothes beforehand if needed. Apéro is from 18:30 to 19:30, followed by dinner and the MVP Partner Awards. The return to the hotel starts at 22:15, and the bar opens at 22:30."
+  ],
+  [
+   "Return trip",
+   "Wednesday: funicular from the top station at 16:10 and 16:40. Bus shuttle from the valley station at 17:00, arriving at Zurich main station (bus terminal) around 18:30."
+  ],
+  [
+   "Photo and video",
+   "Photos and videos will be taken during the event. [Privacy notice to be confirmed]"
+  ],
+  [
+   "Event team contact",
+   "Event team: Gernot Bekk-Huber, 078 955 35 60, and Michaela Zellnig, 076 306 97 01. Stoos taxi: 041 818 08 88."
+  ]
+ ],
+ "weather": []
+}

@@ -1,0 +1,4 @@
+name;company;role;email;internal;listed
+Erika Beispiel;Beispiel AG;Sales;erika@example.invalid;no;yes
+Max Muster;Muster IT GmbH;Engineering;max@example.invalid;no;no
+Eva Intern;Airlock;Partner Management;eva@example.invalid;yes;yes
