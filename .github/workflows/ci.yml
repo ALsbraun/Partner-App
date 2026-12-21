@@ -76,7 +76,7 @@ jobs:
           kubectl create namespace partner-app
           kubectl apply --server-side -f "https://github.com/kubernetes-sigs/gateway-api/releases/download/${GATEWAY_API_VERSION}/standard-install.yaml"
           kubectl apply --server-side -f "https://github.com/cert-manager/cert-manager/releases/download/${CERT_MANAGER_VERSION}/cert-manager.crds.yaml"
-          helm show crds oci://quay.io/airlockcharts/microgateway --version "$MICROGATEWAY_VERSION" | kubectl apply --server-side -f -
+          kubectl apply --server-side -k "https://github.com/airlock/microgateway/deploy/charts/airlock-microgateway/crds/?ref=${MICROGATEWAY_VERSION}"
           kubectl wait --for=condition=Established --timeout=120s crd/gateways.gateway.networking.k8s.io crd/httproutes.gateway.networking.k8s.io crd/certificates.cert-manager.io crd/issuers.cert-manager.io crd/gatewayparameters.microgateway.airlock.com crd/telemetries.microgateway.airlock.com crd/contentsecuritypolicies.microgateway.airlock.com crd/denyrules.microgateway.airlock.com crd/limits.microgateway.airlock.com crd/headerrewrites.microgateway.airlock.com
           kubectl apply --dry-run=server --validate=strict -f deploy/microgateway/bootstrap/gatewayclass.yaml
           kubectl -n partner-app apply --dry-run=server --validate=strict -k deploy/k8s

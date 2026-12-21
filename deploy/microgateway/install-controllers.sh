@@ -41,7 +41,7 @@ kubectl -n airlock-microgateway-system create secret generic airlock-microgatewa
 
 # Manage CRDs only via kubectl, including upgrades. Skip the automatic Helm CRD
 # installation to avoid server-side apply field-manager conflicts in Helm 4.
-helm show crds oci://quay.io/airlockcharts/microgateway --version "$MICROGATEWAY_VERSION" | kubectl apply --server-side -f -
+kubectl apply --server-side -k "https://github.com/airlock/microgateway/deploy/charts/airlock-microgateway/crds/?ref=${MICROGATEWAY_VERSION}"
 kubectl wait --for=condition=Established --timeout=120s crd/gatewayparameters.microgateway.airlock.com crd/contentsecuritypolicies.microgateway.airlock.com
 helm upgrade --install airlock-microgateway oci://quay.io/airlockcharts/microgateway \
   --version "$MICROGATEWAY_VERSION" --namespace airlock-microgateway-system \
